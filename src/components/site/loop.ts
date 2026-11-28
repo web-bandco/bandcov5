@@ -2,10 +2,13 @@
  * Continuous loop for a CSS scroll-snap row (home hero, photo carousels,
  * lightboxes, the product photo row on a phone).
  *
- * It adds a hidden copy of the last slide before the first, and of the first
- * slide after the last. The row always moves in the direction asked. To leave a
- * copy, the row moves by the width of all the real slides at once: the copy and
- * the real slide look the same, so the move cannot be seen, even mid-animation.
+ * It adds hidden copies of all the slides before the first and after the last.
+ * The row always moves in the direction asked. To leave a copy, the row moves by
+ * the width of all the real slides at once: the copy and the real slide look the
+ * same, so the move cannot be seen, even mid-animation. A finger that touches a
+ * row at rest on a copy first moves it to the real slide, so each swipe starts
+ * from a real slide. The full set of copies at each end gives room for quick
+ * swipes that start before the row has stopped.
  * Copies are not headings and cannot be reached by screen readers or Tab.
  *
  * - Arrow buttons and keys: snap is off while the row animates, so a press during
@@ -48,22 +51,28 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
       h.replaceWith(p);
     });
     clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    clone.querySelectorAll('img').forEach((img) => (img.loading = 'lazy'));
     clone.setAttribute('aria-hidden', 'true');
     clone.inert = true;
     if (copyClass) clone.classList.add(...copyClass.split(' '));
     return clone;
   };
-  track.prepend(copy(slides[count - 1]));
-  track.append(copy(slides[0]));
+  track.prepend(...slides.map(copy));
+  track.append(...slides.map(copy));
   const all = [...track.children] as HTMLElement[];
 
-  // Positions in the row: 0 = copy of the last slide, 1..count = real slides, count + 1 = copy of the first.
-  let position = 1; // the slide nearest to the view
-  let target = 1; // where the arrows are taking the row (quick presses add up)
+  // Positions in the row: 0..count - 1 = copies, first..last = real slides, last + 1.. = copies.
+  const first = count;
+  const last = 2 * count - 1;
+  // Arrows go at most one copy past the real slides, so an animation has the same length as
+  // with one copy at each end (the other copies are for swipes only)
+  const clamp = (p: number) => Math.max(first - 1, Math.min(last + 1, p));
+  let position = first; // the slide nearest to the view
+  let target = first; // where the arrows are taking the row (quick presses add up)
   let animating = false; // an arrow animation is running (snap is off)
   let touching = false; // a finger is on the row
   let stall = 0; // timer: an arrow animation that stopped part way
-  const real = (p: number) => (p - 1 + count) % count;
+  const real = (p: number) => (((p - first) % count) + count) % count;
   const smooth: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 
   // The scroll position that shows slide p
@@ -73,8 +82,8 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
     return align === 'center' ? offset - (track.clientWidth - slide.width) / 2 : offset;
   };
   const instant = (x: number) => track.scrollTo({ left: x, behavior: 'instant' });
-  const width = () => left(2) - left(1); // one slide and its gap
-  const at = () => 1 + (track.scrollLeft - left(1)) / (width() || 1); // position with a fraction, e.g. 3.6
+  const width = () => left(first + 1) - left(first); // one slide and its gap
+  const at = () => first + (track.scrollLeft - left(first)) / (width() || 1); // position with a fraction, e.g. 3.6
   const nearest = () => {
     const row = track.getBoundingClientRect();
     const distance = (p: number) => Math.abs(left(p, row) - track.scrollLeft);
@@ -89,17 +98,17 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
   const wrap = (direction: 1 | -1) => instant(track.scrollLeft + direction * count * width());
 
   // Arrow animation: scroll towards the target. A target past a copy waits at the copy.
-  const aim = () => track.scrollTo({ left: left(Math.max(0, Math.min(count + 1, target))), behavior: smooth });
+  const aim = () => track.scrollTo({ left: left(clamp(target)), behavior: smooth });
   // When the row reaches the last (or first) real slide on its way past it, move by all
   // the slides, so that the next slides are ahead (cannot be seen). True if it moved.
   const rebase = () => {
     const now = at();
-    if (target > count && now >= count) {
+    if (target > last && now >= last) {
       wrap(-1);
       target -= count;
       return true;
     }
-    if (target < 1 && now <= 1) {
+    if (target < first && now <= first) {
       wrap(1);
       target += count;
       return true;
@@ -112,7 +121,7 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
     if (touching || !track.clientWidth) return;
     if (animating && rebase()) aim(); // more presses are waiting (if none, the row is already there)
     const p = at();
-    const goal = left(Math.max(0, Math.min(count + 1, target)));
+    const goal = left(clamp(target));
     if (animating && Math.abs(track.scrollLeft - goal) > 2) {
       // Still on the way: Chrome also sends scrollend when an animation is replaced. If the
       // row has really stopped short (the animation was cancelled), accept where it is.
@@ -128,10 +137,10 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
     }
     animating = false;
     let n = Math.round(p);
-    if (n <= 0) {
+    if (n < first) {
       wrap(1);
       n += count;
-    } else if (n >= count + 1) {
+    } else if (n > last) {
       wrap(-1);
       n -= count;
     }
@@ -141,8 +150,8 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
 
   // 'scrollend' waits for the finger to lift and the snap to finish. A short wait after the
   // last movement or finger lift is also needed: when a finger is still down as the row stops
-  // on an end copy (fast swipes), 'scrollend' has already fired, and at the end of the row no
-  // more scrolling (so no new 'scrollend') can happen. Browsers without 'scrollend' use only the wait.
+  // (fast swipes), 'scrollend' has already fired, and no new one may come. Browsers without
+  // 'scrollend' use only the wait.
   // The wait acts only on a row that rests on a slide: between two slides, the browser's snap
   // has still to move it (its scroll events start the wait again).
   let timer = 0;
@@ -164,7 +173,7 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
       const changed = real(p) !== real(position);
       position = p;
       if (changed) onChange?.(real(p));
-      if (animating && (target > count + 1 || target < 0) && rebase()) aim(); // quick presses past a copy
+      if (animating && (target > last + 1 || target < first - 1) && rebase()) aim(); // quick presses past a copy
       later();
     },
     { passive: true },
@@ -179,8 +188,9 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
   track.addEventListener(
     'touchstart',
     () => {
-      touching = true;
       stopArrows();
+      rest(); // at rest on a copy: move to the real slide before the swipe starts
+      touching = true;
     },
     { passive: true },
   );
@@ -202,7 +212,7 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
     if (rowWidth) instant(left(position));
   });
 
-  instant(left(1));
+  instant(left(first));
 
   return {
     go(step) {
@@ -223,7 +233,7 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
       clearTimeout(stall);
       animating = false;
       snap(true);
-      position = target = index + 1;
+      position = target = first + index;
       instant(left(position));
     },
     index: () => real(position),
