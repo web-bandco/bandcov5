@@ -5,16 +5,17 @@
  * It adds hidden copies of all the slides before the first and after the last.
  * The row always moves in the direction asked. To leave a copy, the row moves by
  * the width of all the real slides at once: the copy and the real slide look the
- * same, so the move cannot be seen, even mid-animation. A finger that touches a
- * row at rest on a copy first moves it to the real slide, so each swipe starts
- * from a real slide. The full set of copies at each end gives room for quick
- * swipes that start before the row has stopped.
+ * same, so the move cannot be seen, even mid-animation. A finger that touches the
+ * row on a copy first moves it to the real slide (the touch stops the row, also
+ * mid-fling), so each swipe starts from a real slide. The full set of copies at
+ * each end gives room for the fling of a quick swipe.
  * Copies are not headings and cannot be reached by screen readers or Tab.
  *
  * - Arrow buttons and keys: snap is off while the row animates, so a press during
  *   an animation continues from where the row is (no jump to a slide).
- * - Swipe and trackpad: the row leaves a copy only when it has stopped and no
- *   finger is on it, so the browser's own scrolling is never interrupted.
+ * - Swipe and trackpad: the row leaves a copy when it has stopped and no finger is
+ *   on it, or at the moment a finger lands (the touch stops the row), so the
+ *   browser's own scrolling is never interrupted.
  *
  *   const row = loop(track, { onChange: (index) => ... });
  *   row.go(1); row.jump(3); row.index();
@@ -95,7 +96,13 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
     track.style.scrollSnapType = on ? '' : 'none';
   };
   // Move by all the real slides (1 = forward). A copy and its real slide look the same.
-  const wrap = (direction: 1 | -1) => instant(track.scrollLeft + direction * count * width());
+  // Snap is off for the move, or the browser moves a row between two slides to the nearest one.
+  const wrap = (direction: 1 | -1) => {
+    const type = track.style.scrollSnapType;
+    snap(false);
+    instant(track.scrollLeft + direction * count * width());
+    track.style.scrollSnapType = type;
+  };
 
   // Arrow animation: scroll towards the target. A target past a copy waits at the copy.
   const aim = () => track.scrollTo({ left: left(clamp(target)), behavior: smooth });
@@ -188,8 +195,10 @@ export function loop(track: HTMLElement, { onChange, align = 'start', copyClass 
   track.addEventListener(
     'touchstart',
     () => {
+      // A finger stops the row at once (also mid-fling or mid-snap). On a copy, move to the
+      // real slide before the swipe starts, so quick swipes never use up the copies.
       stopArrows();
-      rest(); // at rest on a copy: move to the real slide before the swipe starts
+      settle();
       touching = true;
     },
     { passive: true },
