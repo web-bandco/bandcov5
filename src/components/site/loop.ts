@@ -34,9 +34,15 @@ interface Options {
   breakpoints?: EmblaOptionsType['breakpoints'];
 }
 
+/** Embla's speed setting for every move (lower is faster; Embla's default is 25) */
+const SPEED = 15;
+
 export function loop(root: HTMLElement, { onChange, align = 'start', breakpoints }: Options = {}): Loop {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const embla = EmblaCarousel(root, { loop: true, align, breakpoints }, [WheelGesturesPlugin()]);
+  const embla = EmblaCarousel(root, { loop: true, align, breakpoints, duration: SPEED }, [WheelGesturesPlugin()]);
+  // Embla moves a row after a swipe at a fixed, slower speed (about 0.6 s; `duration` does not
+  // apply to swipes). Use the same speed as the buttons: about 0.3 s, as fast as native scrolling.
+  embla.on('pointerUp', () => embla.internalEngine().scrollBody.useDuration(SPEED));
   if (onChange) embla.on('select', () => onChange(embla.selectedScrollSnap()));
 
   return {
