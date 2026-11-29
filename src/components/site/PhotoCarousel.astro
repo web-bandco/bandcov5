@@ -2,11 +2,11 @@
 /**
  * PhotoCarousel (velocity-allow-hardcoded: this site has one language, English)
  * A row of photos, one at a time. Each photo opens the lightbox (PhotoLightbox)
- * at full size. No React: CSS scroll snap and one small script.
+ * at full size. No React: one small script.
  *
- * Same markup and look as the Velocity Carousel, but the row loops continuously
- * (loop.ts), with the buttons and with a swipe: after the last photo comes the
- * first. (The Velocity Carousel stops at the ends, and Velocity owns its file.)
+ * Same look as the Velocity Carousel, but the row loops continuously (loop.ts,
+ * Embla Carousel as on V5), with the buttons, the arrow keys and a swipe: after the
+ * last photo comes the first. (The Velocity Carousel stops at the ends.)
  *
  *   <PhotoCarousel label="Meet the cats" photos={[{ img, alt }]} sizes="..." />
  */
@@ -34,16 +34,13 @@ const button =
 
 <div data-photo-gallery>
   <section class="flex flex-col gap-4" aria-roledescription="carousel" aria-label={label} data-photo-carousel>
-    <div
-      class="grid snap-x snap-mandatory auto-cols-[100%] grid-flow-col gap-6 overflow-x-auto overscroll-x-contain scroll-smooth pb-2 motion-reduce:scroll-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start"
-      tabindex="0"
-      data-carousel-track
-    >
+    <div class="overflow-hidden pb-2" data-carousel-viewport>
+    <div class="flex [touch-action:pan-y_pinch-zoom]" data-carousel-track>
     {images.map((image, index) => (
       <button
         type="button"
         data-lightbox-open={index}
-        class="relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-background-secondary shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="relative mr-6 block aspect-[4/3] w-full shrink-0 overflow-hidden rounded-2xl border border-border bg-background-secondary shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span class="sr-only" data-pagefind-ignore>View full image: </span>
         <img
@@ -60,6 +57,7 @@ const button =
         />
       </button>
     ))}
+    </div>
     </div>
     {images.length > 1 && (
       <div class="flex justify-end gap-2">
@@ -78,13 +76,17 @@ const button =
 <script>
   import { loop } from '@/components/site/loop';
 
-  // Previous / next and swipe loop continuously (loop.ts)
+  // Previous / next, the arrow keys and swipe loop continuously (loop.ts)
   document.querySelectorAll<HTMLElement>('[data-photo-carousel]').forEach((carousel) => {
-    const track = carousel.querySelector<HTMLElement>('[data-carousel-track]');
-    if (!track) return;
-    const row = loop(track);
+    const viewport = carousel.querySelector<HTMLElement>('[data-carousel-viewport]');
+    if (!viewport) return;
+    const row = loop(viewport);
     carousel.querySelector('[data-carousel-prev]')?.addEventListener('click', () => row.go(-1));
     carousel.querySelector('[data-carousel-next]')?.addEventListener('click', () => row.go(1));
+    carousel.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); row.go(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); row.go(1); }
+    });
     // After the lightbox closes, show the last photo it showed
     carousel.closest('[data-photo-gallery]')?.addEventListener('lightbox-close', (event) => row.jump((event as CustomEvent<number>).detail));
   });
