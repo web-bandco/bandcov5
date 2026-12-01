@@ -31,6 +31,7 @@
 | Package manager | npm only. Harry uses Windows (main) and a Mac. |
 | Domain | Live: `brightonandco.co.uk`. A move to `bandco.uk` comes later, as a separate change after the upgrade. |
 | Writing style | Harry wants replies in ASD-STE100 (Simplified Technical English). |
+| Logos | Vector SVG logos for B&Co, SHOP, GAME and MUSIC (Harry, 1 December 2026). The "B" is traced from the .pdn files. Circle gradients come from the .pdn files. The SHOP, GAME and MUSIC full logos have no prefix and one version for light and dark (3:1 or better on both). |
 
 ## Facts (checked 11 November 2026)
 
@@ -45,7 +46,7 @@
 - Velocity 2.6 `astro.config.mjs` picks an adapter from `integrations/deploy-target.mjs`. On Cloudflare it sees `WORKERS_CI` and loads `@astrojs/cloudflare`. Remove the adapter and cache lines for a static build.
 - URLs: `trailingSlash: 'never'` in `astro.config.mjs`, with the normal folder output (not `build.format: 'file'`, which makes the Velocity SEO code write `.html` canonical URLs). `html_handling = "drop-trailing-slash"` in `wrangler.bandco.toml` serves `about/index.html` at `/about` and redirects `/about/` to `/about`.
 - Colours: light `--accent` is `#0B6B74` (not `#0E7C86`), so accent text passes 4.5:1 on every light surface. This replaces the old `--accent-strong` token. Buttons (`--primary`) and focus rings keep `#0E7C86`.
-- Logo: the old SVG logo files were the Velocity orange logo. The header and footer use `<Image>` of `logomark.png` and `logomark-dark.png`. The 4 SVG files in `src/assets/branding/` hold a small PNG, for share images and `<Logo>`. Do not use `<Logo>` on pages: it puts the PNG data into each page.
+- Logo (updated 1 December 2026): all logos are true vectors. `src/assets/branding/` holds `logomark.svg`, `logomark-dark.svg`, `logo-full.svg`, `logo-full-dark.svg` (Velocity names, used by share images and `<Logo>`), plus `shop-mark.svg`, `game-mark.svg`, `music-mark.svg` and `shop-logo-full.svg`, `game-logo-full.svg`, `music-logo-full.svg`. The header, footer, CTA, About and Shop use `<Image>` of these SVGs. `public/favicon*.svg` and the app icons come from the same files. Source files and the generator script: OneDrive `B&Co Branding/NEW B&Co Logos/Source/`.
 - Favicon: `public/favicon.svg` and `favicon-dark.svg` hold the 64px PNGs. A script in `SiteHeader.astro` changes the favicon with the theme toggle.
 - Version in `package.json`: `preview-6.0.0` (not semver, but npm accepts it). The footer adds "v" only when the version starts with a number.
 - Phase 2 (14 November 2026): the static build writes to `./dist`, which agrees with `wrangler.bandco.toml`. The trial passed with npm 10.9.2 `ci`, `WORKERS_CI` set, and a Wrangler 4.158.0 dry run.
