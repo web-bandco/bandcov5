@@ -135,8 +135,10 @@
 - [ ] Preview checked on PC and phone (with the Phase 5 preview check above)
 
 ### Phase 6: Test and go live
-- [ ] `npm run validate`, `npm run test:e2e`, `npm run check:agent`
-- [ ] E2E on a static build: `playwright.config.ts` (Velocity-owned) starts `dist/server/entry.mjs`, which a static build does not have. Run `npx astro preview`, then `E2E_PORT=<its port> npx playwright test`. Replace `tests/e2e/forms.spec.ts` (it tests the Velocity Action forms, which this site does not use) with a Web3Forms test that stops the request before it is sent.
+- [x] `npm run validate`, `npm run test:e2e`, `npm run check:agent` (3 December 2026: 89 unit tests, 92 E2E tests, 0 warnings; the 8 skipped E2E tests are for the component showcase and the language switcher, which this site does not have)
+- [x] E2E on a static build: `playwright.config.ts` (Velocity-owned) starts `dist/server/entry.mjs`, which a static build does not have. Run `npx astro preview`, then `E2E_PORT=<its port> npx playwright test`. Replace `tests/e2e/forms.spec.ts` (it tests the Velocity Action forms, which this site does not use) with a Web3Forms test that stops the request before it is sent.
+  - Done: `forms.spec.ts` intercepts the Web3Forms and hCaptcha hosts, so no request leaves the test browser. It tests the missing security check, success, a Web3Forms error, and the form without JavaScript.
+  - `tests/e2e/site.ts` is Velocity-owned (an exception in the owned `tests/` folder) and adds a slash at the end of each address. This site has `trailingSlash: 'never'`, so `pages.spec.ts` removes that slash. Do not edit `site.ts`. If you restore it with Git on Windows, keep LF line endings, or `check:agent` reports it as edited.
 - [ ] Old and new sitemaps compared
 - [ ] Preview checked on Windows, Mac and a phone, light and dark
 - [ ] Vulnerabilities (option 1): run `npm audit` again. Remove `@astrojs/node`, `@astrojs/vercel` and `@astrojs/netlify`. Add overrides `fflate ^0.7.5`, `minimatch ^11.0.1`, and `postcss-selector-parser ^6.1.5` scoped to `@tailwindcss/typography` only. Test with npm 10.9.2 `ci`, lint, tests and build. Compare `dist/_astro` and `dist/og` with the build before.
