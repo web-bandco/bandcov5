@@ -2,3 +2,6 @@
 # Old URLs that must keep working. Phase 6 compares the old and new sitemaps.
 /terms-and-conditions   /about/terms   301
 /terms-and-conditions/  /about/terms   301
+# Old tab icons (search engines and browsers can keep these addresses for a time)
+/bncofavicon-light.png  /favicon.svg   301
+/bncofavicon-dark.png   /favicon.svg   301
