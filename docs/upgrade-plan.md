@@ -571,6 +571,13 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 
 ## Move from brightonandco.co.uk to bandco.uk
 
+**Decisions (Harry, 5 December 2026):** Go live with the upgrade on 6 December 2026 first. The next project is the rebrand from "Brighton and Co" to "B&Co" together with this domain move, so that visitors see the new name and address at the same time, Google gets 1 change of address and the policies get 1 new version.
+- The About page says "formerly Brighton and Co". Other text, including the policies and the 6 blog posts, says "B&Co".
+- The blog post URLs (`/blog/brighton-and-co-v5...`) stay the same. Only their text changes.
+- `bandco.uk` is already in Harry's Cloudflare account.
+- Each policy (Terms, Privacy, AI) gets a new version and `updated` date in `src/config/policies.config.ts`.
+- Plan mode first: list every change for Harry's approval before files change.
+
 Move the domain after the upgrade is live and stable, as a separate change. Then, if a problem occurs, you know which change caused it. The move takes about 1 hour of work. Search results can take some weeks to change to the new domain.
 
 **Before you start**
