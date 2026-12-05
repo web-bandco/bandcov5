@@ -135,6 +135,12 @@
   - Options for later (Harry, 26 November 2026): `speculation: 'prerender'` in `site.config.ts` (test as a separate step after go-live); `createProductSchema()` on shop product pages, only where the page shows the price.
 - [ ] Preview checked on PC and phone (with the Phase 5 preview check above)
 
+### Phase 5c: Velocity 2.8.0 (Harry, 5 December 2026)
+- [x] Upgrade in place from 2.7.4 to 2.8.0 with the CLI (Harry ran the dry run and the upgrade, because the CLI needs an interactive terminal).
+  - Same steps after the upgrade as for 2.7.4: `velocity-manifest.json` replaced with the exact 2.8.0 file; the CLI added `@astrojs/node`, `@astrojs/vercel`, `@astrojs/netlify` and a second `@tailwindcss/typography` to `dependencies` again, so they were removed. `src/actions/` was not added. No `.velocity-backup/` this time.
+  - 2.8.0 changes: site hooks (`src/config/hooks.ts`, ours, empty, so Velocity works as it ships); blog posts for the RSS feed and share images come through `getPostSummaries()`; `netlify.toml` and `vercel.json` say `X-Frame-Options: SAMEORIGIN` (not used on Cloudflare). Our `public/_headers` keeps `X-Frame-Options: DENY` and `frame-ancestors 'none'`, because no page of this site shows another in a frame.
+  - Tested: npm 10.9.2 `ci`; `npm run validate` (93 unit tests, `check:agent` 0 warnings); 92 E2E tests; axe on all 29 pages; no page wider than a phone; carousel, lightbox and consent tests. The RSS feed and all 28 share images are identical to the 2.7.4 preview, and the page HTML is the same apart from the random mobile menu id.
+
 ### Phase 6: Test and go live
 - [x] `npm run validate`, `npm run test:e2e`, `npm run check:agent` (3 December 2026: 89 unit tests, 92 E2E tests, 0 warnings; the 8 skipped E2E tests are for the component showcase and the language switcher, which this site does not have)
 - [x] E2E on a static build: `playwright.config.ts` (Velocity-owned) starts `dist/server/entry.mjs`, which a static build does not have. Run `npx astro preview`, then `E2E_PORT=<its port> npx playwright test`. Replace `tests/e2e/forms.spec.ts` (it tests the Velocity Action forms, which this site does not use) with a Web3Forms test that stops the request before it is sent.
