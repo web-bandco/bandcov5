@@ -118,7 +118,8 @@
 - [x] CSP allows Google, Web3Forms and hCaptcha only where used (no change: Velocity adds the Google hosts on every page because GA4 is set; Web3Forms and hCaptcha only on Contact; no CSP errors after "Accept")
   - Note: every page allows `'wasm-unsafe-eval'` in script-src (WebAssembly only, for the Pagefind search pop-up in SiteSearch.astro). Keep it.
 - [x] `_redirects` and `_headers` (old redirects copied; old security headers plus `Content-Security-Policy: frame-ancestors 'none'`, because a meta CSP cannot block framing; year-long cache for `/_astro/*` only, because no page loads `/fonts/` (the font there is for the share images at build time))
-- [ ] GA4 settings (Harry): enhanced measurement on, but "Site search" and "Page changes based on browser history events" off; Google signals and ads personalisation off; data retention 2 months; custom dimensions for the event parameters you want in reports
+- [x] GA4 settings (Harry): enhanced measurement on, but "Site search" and "Page changes based on browser history events" off; Google signals and ads personalisation off; data retention 2 months; custom dimensions for the event parameters you want in reports
+  - Data retention stays at 14 months (Harry, 5 December 2026). Privacy Policy clause 7.2 says 14 months, so it agrees. If the GA4 setting changes, change clause 7.2 too.
 - [ ] Preview checked on PC and phone: https://upgrade-velocity-2-6-bandcov5.hbemails.workers.dev
 
 ### Phase 5b: Velocity 2.7.4 (Harry, 26 November 2026)
