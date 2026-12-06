@@ -120,7 +120,7 @@
 - [x] `_redirects` and `_headers` (old redirects copied; old security headers plus `Content-Security-Policy: frame-ancestors 'none'`, because a meta CSP cannot block framing; year-long cache for `/_astro/*` only, because no page loads `/fonts/` (the font there is for the share images at build time))
 - [x] GA4 settings (Harry): enhanced measurement on, but "Site search" and "Page changes based on browser history events" off; Google signals and ads personalisation off; data retention 2 months; custom dimensions for the event parameters you want in reports
   - Data retention stays at 14 months (Harry, 5 December 2026). Privacy Policy clause 7.2 says 14 months, so it agrees. If the GA4 setting changes, change clause 7.2 too.
-- [ ] Preview checked on PC and phone: https://upgrade-velocity-2-6-bandcov5.hbemails.workers.dev
+- [x] Preview checked on PC and phone: https://upgrade-velocity-2-6-bandcov5.hbemails.workers.dev (6 December 2026, commit `7bbc415`, with the Phase 6 check)
 
 ### Phase 5b: Velocity 2.7.4 (Harry, 26 November 2026)
 - [x] Upgrade in place from 2.6.4 to 2.7.4 with the CLI (a dry run first). The CLI only replaced Velocity-owned files.
@@ -133,7 +133,7 @@
   - Tested: `npm run validate` (89 unit tests, `check:agent` 0 warnings); npm 10.9.2 `ci` and build; axe on all 27 pages (desktop light, phone dark); no Google request before a choice; mobile menu, theme toggle, shop filters, contact field errors (light and dark), search pop-up, carousel and lightbox tests.
   - Not used (Harry, 26 November 2026): `data-track` click tracking (no consent check), consent `opt_out` mode (UK law needs opt-in).
   - Options for later (Harry, 26 November 2026): `speculation: 'prerender'` in `site.config.ts` (test as a separate step after go-live); `createProductSchema()` on shop product pages, only where the page shows the price.
-- [ ] Preview checked on PC and phone (with the Phase 5 preview check above)
+- [x] Preview checked on PC and phone (6 December 2026, with the Phase 5 preview check above)
 
 ### Phase 5c: Velocity 2.8.0 (Harry, 5 December 2026)
 - [x] Upgrade in place from 2.7.4 to 2.8.0 with the CLI (Harry ran the dry run and the upgrade, because the CLI needs an interactive terminal).
@@ -147,7 +147,7 @@
   - Done: `forms.spec.ts` intercepts the Web3Forms and hCaptcha hosts, so no request leaves the test browser. It tests the missing security check, success, a Web3Forms error, and the form without JavaScript.
   - `tests/e2e/site.ts` is Velocity-owned (an exception in the owned `tests/` folder) and adds a slash at the end of each address. This site has `trailingSlash: 'never'`, so `pages.spec.ts` removes that slash. Do not edit `site.ts`. If you restore it with Git on Windows, keep LF line endings, or `check:agent` reports it as edited.
 - [x] Old and new sitemaps compared (5 December 2026: the same 25 URLs, and each loads on the preview. The old redirects, RSS, robots, manifest, app icons, share images and email images work. New: `/search`. The old tab icons `/bncofavicon-light.png` and `/bncofavicon-dark.png` now redirect to `/favicon.svg`. The old `/zoom-cursor.svg` has no redirect, because only the old site's CSS used it.)
-- [ ] Preview checked on Windows, Mac and a phone, light and dark
+- [x] Preview checked on Windows, Mac and a phone, light and dark (Harry, 6 December 2026, commit `7bbc415`)
 - [x] Vulnerabilities (option 1): run `npm audit` again. Remove `@astrojs/node`, `@astrojs/vercel` and `@astrojs/netlify`. Add overrides `fflate ^0.7.5`, `minimatch ^11.0.1`, and `postcss-selector-parser ^6.1.5` scoped to `@tailwindcss/typography` only. Test with npm 10.9.2 `ci`, lint, tests and build. Compare `dist/_astro` and `dist/og` with the build before.
   - Done 5 December 2026. The audit had new findings since the plan, so the overrides are: `cross-spawn ^7.1.2`, `fflate ^0.7.5`, `minimatch ^11.0.10` (11.0.1 is now in the advisory range), and `postcss-selector-parser ^6.1.5` under `@tailwindcss/typography`. `wrangler` updated to 4.171.0 in its range (its `ws` is fixed), so `ws` needs no override.
   - Tested: npm 10.9.2 `ci`; `npm run validate` (0 errors, 89 unit tests, `check:agent` 0 warnings); 92 E2E tests; `wrangler deploy --dry-run`. All 682 files in `dist/_astro` and `dist/og` are the same as before.
