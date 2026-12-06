@@ -153,7 +153,9 @@
   - Tested: npm 10.9.2 `ci`; `npm run validate` (0 errors, 89 unit tests, `check:agent` 0 warnings); 92 E2E tests; `wrangler deploy --dry-run`. All 682 files in `dist/_astro` and `dist/og` are the same as before.
   - Left: `astro` 7.4.5 (GHSA-r3h5-4585-7x3w). It is about the image endpoint in `@astrojs/node`, which this site does not have. The fix is `astro` 7.4.14 (Harry's choice).
   - Remove the overrides when the packages that use them move to fixed versions (`npm ls <package>`).
-- [ ] Pull request merged, live site checked
+- [x] Pull request merged, live site checked (6 December 2026: PR #4 merged at 14:27 UTC, PR #5 with version 6.0.0 and Privacy Policy 1.2.0, tag `v6.0.0`. All 27 sitemap pages, `/search` and `www` give 200; a missing page gives 404; the old icon redirect works; axe on all 29 pages with no serious or critical problems (desktop light, phone dark); no Google request before a choice.)
+  - Cloudflare adds 2 scripts on the live domain only. Web Analytics (automatic setup): its host `https://static.cloudflareinsights.com` is now in `script-src` in `astro.config.mjs`, and Privacy Policy 1.2.0 (clauses 2.5, 3.1.3, 4.4, 5.1.1, 7.3) describes it. Bot Fight Mode JavaScript Detections: an inline script that a `<meta>` CSP cannot allow. Its console error stays (Harry, 6 December 2026: keep Bot Fight Mode on).
+  - Windows: Git for Windows sets `core.autocrlf=true`, so a branch switch wrote CRLF files and `check:agent` reported 199 edited files. This repo now has `core.autocrlf input` (local setting, not in Git).
 
 ### After the upgrade: Mac (last step)
 - [ ] Install Node 24 LTS. Check with `node -v`.
