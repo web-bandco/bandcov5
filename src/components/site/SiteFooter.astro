@@ -36,8 +36,8 @@ const connect = [
   { label: 'Linktree', href: 'https://linktr.ee/brightonandco' },
 ];
 
-// v5.5.3 style for release numbers; preview builds show as written.
-const version = /^\d/.test(pkg.version) ? `v${pkg.version}` : pkg.version;
+// Shown as written in package.json, e.g. 6.0.0, 6.0.0a (see AGENTS.md: Site version).
+const version = pkg.version;
 
 const link = 'text-sm text-foreground-muted transition-colors hover:text-foreground';
 ---

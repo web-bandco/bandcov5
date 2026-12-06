@@ -74,7 +74,7 @@ const hobbyPhotos = [
 const carouselSizes = '(min-width: 1152px) 528px, (min-width: 1024px) 44vw, calc(100vw - 48px)';
 
 // ABOUT THE SITE
-const version = /^\d/.test(pkg.version) ? `v${pkg.version}` : pkg.version;
+const version = pkg.version; // as written, no "v" (see AGENTS.md: Site version)
 const siteFacts = [
   { label: 'Version', value: version },
   { label: 'Built with', value: 'Astro 7' },
