@@ -3,9 +3,9 @@
  * Privacy Policy
  * URL: /about/privacy
  */
-import PolicyLayout from '@/layouts/PolicyLayout.astro';
+import PolicyLayout from '@/components/policy/PolicyLayout.astro';
 import { getPolicy } from '@/config/policies.config';
-import { clause, subclause, link, externalLink, cookieSettingsButton, type PolicySection } from '@/lib/policy';
+import { clause, subclause, link, externalLink, cookieSettingsButton, type PolicySection } from '@/components/policy/clauses';
 
 const contactPage = link('/contact', 'Contact page');
 
@@ -70,10 +70,10 @@ const sections: PolicySection[] = [
     content: [
       clause('4.1', 'Cookies and local storage are small pieces of information saved by your browser. Under PECR, any that are not strictly necessary for the site to work can only be used with your consent.'),
       clause('4.2', 'When you first visit, a banner asks whether you accept analytics cookies. They are not set unless you choose to accept them.'),
-      clause('4.3', `The Brighton and Co site uses Google Consent Mode. This means that if you decline (or before you make a choice), Google Analytics may still receive basic, cookieless signals - such as that a page was viewed - which do not use cookies or identify you.`),
+      clause('4.3', 'Google Analytics only loads after you accept analytics cookies. If you decline, or before you make a choice, nothing is sent to Google and no analytics cookies are set.'),
       clause('4.4', 'The following cookies and local storage items are used:'),
       storageTable,
-      clause('4.5', `You can change your choices at any time using ${cookieSettingsButton('Privacy Policy')} (also found in the footer of every page), or by clearing cookies and site data in your browser settings.`),
+      clause('4.5', `You can change your choices at any time using ${cookieSettingsButton()} (also found in the footer of every page), or by clearing cookies and site data in your browser settings.`),
     ],
   },
   {

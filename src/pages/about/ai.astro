@@ -3,9 +3,9 @@
  * AI Policy
  * URL: /about/ai
  */
-import PolicyLayout from '@/layouts/PolicyLayout.astro';
+import PolicyLayout from '@/components/policy/PolicyLayout.astro';
 import { getPolicy } from '@/config/policies.config';
-import { clause, subclause, link, type PolicySection } from '@/lib/policy';
+import { clause, subclause, link, type PolicySection } from '@/components/policy/clauses';
 
 const contactPage = link('/contact', 'Contact page');
 

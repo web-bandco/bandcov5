@@ -17,7 +17,8 @@
 
 | Topic | Decision |
 | --- | --- |
-| Method | Option B: a fresh Velocity 2.6.2 project on branch `upgrade/velocity-2.6`, then rebuild each page. |
+| Method | Option B: a fresh Velocity 2.6.4 project on branch `upgrade/velocity-2.6`, then rebuild each page. |
+| Velocity version | 2.7.4 (Harry, 26 November 2026). The 2.6.4 rebuild was upgraded in place with `npx create-velocity-astro@2.3.2 upgrade --ref v2.7.4`. The branch keeps the name `upgrade/velocity-2.6`, so the Cloudflare preview address stays the same. |
 | Velocity files | Never edit Velocity-owned files (the `files.safe` list in `velocity-manifest.json`, and `.velocity.json` hashes). Put changes only in files that Velocity gives to the project. |
 | Build | Fully static. No server adapter. No Astro Actions (`src/actions/` removed). |
 | Contact form | Keep Web3Forms with hCaptcha. Do not use the Velocity `ContactForm` or `NewsletterForm`. |
@@ -30,10 +31,11 @@
 | Package manager | npm only. Harry uses Windows (main) and a Mac. |
 | Domain | Live: `brightonandco.co.uk`. A move to `bandco.uk` comes later, as a separate change after the upgrade. |
 | Writing style | Harry wants replies in ASD-STE100 (Simplified Technical English). |
+| Logos | Vector SVG logos for B&Co, SHOP, GAME and MUSIC (Harry, 1 December 2026). The "B" is traced from the .pdn files. Circle gradients come from the .pdn files. The SHOP, GAME and MUSIC full logos have no prefix and one version for light and dark (3:1 or better on both). |
 
 ## Facts (checked 11 November 2026)
 
-- `.velocity.json` on `master`: Velocity 1.0.0, made 2026-05-05. Target: Velocity 2.6.2 (released 2026-11-09).
+- `.velocity.json` on `master`: Velocity 1.0.0, made 2026-05-05. Target: Velocity 2.6.4 (the CLI gave 2.6.4 on 14 November 2026, not 2.6.2).
 - `master` (v5.5.3a) already uses Astro 7.0.3, Tailwind 4.3 and ESLint 10.
 - 48 of the 156 Velocity 1.0.0 files on `master` were changed by Harry. Do not copy these files across. Rebuild their effect in project-owned files.
 - Cloudflare: Worker `bandcov5`, Workers Builds, automatic builds on. `master` runs `npx wrangler deploy`. Other branches run `npx wrangler versions upload`. Preview URLs are on. Build caching is on (both triggers). Build command `npm run build`, root `/`.
@@ -42,55 +44,125 @@
 - `wrangler.bandco.toml` (added by the handoff pull request) has the same settings as the old `wrangler.toml`, plus `preview_urls = true`. Velocity owns `wrangler.toml` and replaces it (name `velocity`, folder `./dist/client`), so the Cloudflare deploy commands must use `--config wrangler.bandco.toml`.
 - Claude Code reaches Cloudflare through `.mcp.json` (server `https://mcp.cloudflare.com/mcp`), with `workers-scripts.write` and `workers-ci.write` scopes. Ask Harry before any write.
 - Velocity 2.6 `astro.config.mjs` picks an adapter from `integrations/deploy-target.mjs`. On Cloudflare it sees `WORKERS_CI` and loads `@astrojs/cloudflare`. Remove the adapter and cache lines for a static build.
-- URLs need `trailingSlash: 'never'` and `build.format: 'file'` in `astro.config.mjs`.
+- URLs: `trailingSlash: 'never'` in `astro.config.mjs`, with the normal folder output (not `build.format: 'file'`, which makes the Velocity SEO code write `.html` canonical URLs). `html_handling = "drop-trailing-slash"` in `wrangler.bandco.toml` serves `about/index.html` at `/about` and redirects `/about/` to `/about`.
+- Colours: light `--accent` is `#0B6B74` (not `#0E7C86`), so accent text passes 4.5:1 on every light surface. This replaces the old `--accent-strong` token. Buttons (`--primary`) and focus rings keep `#0E7C86`.
+- Logo (updated 1 December 2026): all logos are true vectors. `src/assets/branding/` holds `logomark.svg`, `logomark-dark.svg`, `logo-full.svg`, `logo-full-dark.svg` (Velocity names, used by share images and `<Logo>`), plus `shop-mark.svg`, `game-mark.svg`, `music-mark.svg` and `shop-logo-full.svg`, `game-logo-full.svg`, `music-logo-full.svg`. The header, footer, CTA, About and Shop use `<Image>` of these SVGs. `public/favicon*.svg` and the app icons come from the same files. Source files and the generator script: OneDrive `B&Co Branding/NEW B&Co Logos/Source/`.
+- Favicon: `public/favicon.svg` and `favicon-dark.svg` hold the 64px PNGs. A script in `SiteHeader.astro` changes the favicon with the theme toggle.
+- Version in `package.json`: `preview-6.0.0` (not semver, but npm accepts it). The footer adds "v" only when the version starts with a number.
+- Phase 2 (14 November 2026): the static build writes to `./dist`, which agrees with `wrangler.bandco.toml`. The trial passed with npm 10.9.2 `ci`, `WORKERS_CI` set, and a Wrangler 4.158.0 dry run.
+- The Velocity `.gitignore` ignores `package-lock.json` and does not ignore `.wrangler/`. Do not edit it. `package-lock.json` is tracked with `git add -f` (necessary one time only). `.wrangler/` is in `.git/info/exclude` on Windows.
+- `eslint .` also checks `bandco-shop/` with its own config. It passes only when `bandco-shop/node_modules` is installed.
+- `npm run validate` fails at `check:agent` until the Privacy page exists (Phase 4), because the consent banner links to `/about/privacy`. Lint, type check, unit tests and build pass.
+- A fresh install reports 27 known vulnerabilities (3 high). None reach visitors (static site, build-time packages only). Decision (14 November 2026): fix them in Phase 6 with option 1, because packages will change during the upgrade.
+- A second language would make Velocity server-render the 404 page, which needs an adapter. No second language is planned.
+- Wrangler is a dev dependency (`^4.162.0`, fixed by `package-lock.json`), so Cloudflare does not download a new version on each build.
+- Policy pages: `src/components/policy/` holds `PolicyLayout.astro`, `PolicyCard.astro` and `clauses.ts` (`src/layouts/` and `src/lib/` are Velocity-owned). Sections are native `<details>` with the Velocity Accordion card style. The contents list wraps (no drag script). Decision to review after the page is done.
+- Velocity floating cookie button (`#consent-reopener`) is hidden in `brand.css`. The footer link and the Privacy Policy button reopen the settings.
+- Photos: `src/components/site/PhotoCarousel.astro` (Velocity Carousel; each photo opens the lightbox) and `PhotoLightbox.astro` (native `<dialog>`, CSS scroll snap, one short script). Use them for Photography and Shop too. Not included, for later: swipe down to close (option B, 14 November 2026), and loop from the last photo to the first (Velocity Carousel stops at the ends).
+- Blog: `src/views/BlogIndexView.astro` (centred hero, Featured, All posts, SiteCta). Copy in `blog` keys in `src/i18n/translations/en.ts`. Option for later: a Version 5 / Version 6 filter on the blog index (Velocity ToggleGroup, native radio buttons, CSS only). Add it with the first Version 6 post.
+- Contact: `src/components/site/ContactForm.astro` adds Web3Forms and hCaptcha to the CSP for the Contact page only (script-src and form-action). Without JavaScript the form still posts to Web3Forms (hCaptcha cannot load then, so Web3Forms may refuse it).
+- Photography: helpers in `src/components/site/photos.ts` (`toGalleryImages`, `getHolidays`). To add a holiday: add the photos to `src/assets/images/holidays/<name>/` (resized by the image rule) and a file in `src/content/holidays/`. The page, the index card and the sitemap follow.
+- Shop: `src/components/site/shop.ts` reads Sanity at build time with `fetch` (public dataset, no token). The `master` deploy hook rebuilds the site when Sanity changes. Option for site finalisation (Harry, 19 November 2026): change back to the Sanity packages (`@sanity/client`, `@sanity/image-url`). Shop red: `--shop-gradient` in `brand.css` (#E8004D to #E1273A, 4.6:1 with white text; the live #FF0055 gives 3.90:1 and #FF2E43 gives 3.67:1). Vinted and eBay logos: `StoreIcon.astro` (Simple Icons paths, like the Linktree logo). Card hover: the second photo fades in over 0.7 s after 0.15 s (no flicker), and does not change at all with reduced motion. Lightbox: every photo fills the same box whatever its resolution (small photos are enlarged); from md the box is the full window height; on a phone, photos use the full window width. The arrow and counter pill at the bottom, and the close button (dark background), may overlap the photo (Harry, 19 and 21 November 2026). The photo row in the lightbox is focusable (axe `scrollable-region-focusable`). When the lightbox opens, the lightbox itself gets focus, not the photo row; otherwise some phones show the row's focus ring as a white border (Harry, 26 November 2026). All carousels and lightboxes loop continuously (Harry, 21 November 2026): after the last item the row moves on to the first, with the buttons, the arrow keys and a swipe. One helper does this for all of them: `src/components/site/loop.ts`. The browser's native scroll snap moves the rows (smooth at the screen's full frame rate, with the phone's own fling). Hidden copies give about 15 slides of room at each end, and the row moves back to the real slides only when it rests, so fast swipes never pause. The lightbox makes its copies when it first opens. History (Harry, 27 to 29 November 2026): one copy at each end paused after fast swipes; Embla Carousel (as on V5) fixed the pause but felt less smooth, because it moves the row from JavaScript at 60 steps a second; so the site went back to native scrolling with more room. No package. `PhotoCarousel` has its own copy of the Velocity Carousel markup, because the Velocity Carousel stops at the ends.
+- Home (Harry, 19 and 21 November 2026): `src/components/site/HomeCarousel.astro` is the rotating hero (CSS scroll snap, no timer: the 8-second progress bar animation moves to the next slide). It loops continuously: hidden copies of the last and first slides sit at each end, and on a copy the row jumps to the real slide. Controls as on V5: one pill in the bottom-right corner of the card; a phone shows only pause; from md the arrows open on hover or focus (option for later: always show all three). Rotation stops only with the pause button or keyboard focus (no hover pause; option for later: add it back). Reduced motion: no autoplay and no zoom until the visitor presses Play. Titles 36, 60 and 72 px; card 1024 px wide. Site Updates shows the 3 newest "Site Updates" posts and a link to the blog. The hero "SHOP" text uses `--shop-gradient-bright` (the live #FF0055 to #FF2E43, 3.59:1 over the dark hero, large text). Velocity 2.6 has no `text-accent-strong`; use `text-accent`. The Velocity `brand` Badge gives 4.42:1 in light mode; use the default Badge.
+- Buttons: use `variant="brand"` for solid buttons. The Velocity default (`primary`) uses 90% opacity on hover, which gives 4.18:1 in light mode (below AA).
+- Carousels and lightboxes (Harry, 24 November 2026): `src/components/site/loop.ts` loops with no visible jump. Snap is off while an arrow animation runs. To leave a copy, the row moves by all the slides at once (cannot be seen). Every quick press counts. Swipes are left to the browser until the scroll ends ('scrollend', or a 150 ms wait) and no finger is on the row. Touch, wheel or resize stops an arrow animation. Each swipe still stops on one full photo (Harry chose option A).
+- `src/components/site/SiteCta.astro`: the shared "Explore more of Brighton and Co" band (Velocity CTA).
+- Source photos are reduced to 2560px, JPEG quality 85, before they are added (About: 20.8 MB to 2.3 MB).
+- External links: the old "Leaving B&Co" dialog is removed (14 November 2026). Links open in a new tab and say so to screen readers. It can be rebuilt later as a project-owned component.
+- Privacy Policy v1.1.0 (14 November 2026): clause 4.3 now describes `strict` consent mode. Change the `updated` date in `src/config/policies.config.ts` to the go-live date when the upgrade is merged.
 - Sanity: project `63lsf8co`, dataset `shop-dataset1`, fetched at build time. Not yet known: whether a Sanity webhook calls a Cloudflare deploy hook.
 
 ## Progress
 
 ### Before Phase 1
-- [ ] Merge the handoff pull request (this file, `CLAUDE.md`, `wrangler.bandco.toml`) into `master`.
-- [ ] In Cloudflare, set the deploy command to `npx wrangler deploy --config wrangler.bandco.toml`, and the other-branch command to `npx wrangler versions upload --config wrangler.bandco.toml`. Push a small change to `master`. Check that the live site still deploys.
-- [ ] Commit `.mcp.json` to `master`, if it is not committed yet.
+- [x] Merge the handoff pull request (this file, `CLAUDE.md`, `wrangler.bandco.toml`) into `master`.
+- [x] In Cloudflare, set the deploy command to `npx wrangler deploy --config wrangler.bandco.toml`, and the other-branch command to `npx wrangler versions upload --config wrangler.bandco.toml`. Push a small change to `master`. Check that the live site still deploys. (14 Nov 2026: both commands changed. `master` rebuilt and deployed with the new command. Branch `upgrade/velocity-2.6` built a preview with the new command.)
+- [x] Commit `.mcp.json` to `master`, if it is not committed yet.
 
 ### Phase 1: Prepare
-- [ ] Node 24 on Windows and Mac
-- [ ] Worktree `../bandcov5-old` on `master`
-- [ ] Branch `upgrade/velocity-2.6`
+- [x] Node 24 on Windows (v24.22.1). The upgrade is done on Windows only. The Mac steps are at the end of this list.
+- [x] Worktree `../bandcov5-old` on `master` (detached)
+- [x] Branch `upgrade/velocity-2.6`
 
-### Phase 2: Fresh 2.6.2 project
-- [ ] Scaffold, copy, `npm install`
-- [ ] Static build: adapter and `src/actions/` removed
-- [ ] `npm run build` and `npm run test` pass
-- [ ] First preview build works
+### Phase 2: Fresh 2.6.4 project
+- [x] Scaffold, copy, `npm install`
+- [x] Static build: adapter and `src/actions/` removed. Newsletter band removed from `src/views/BlogIndexView.astro`.
+- [x] `npm run build` and `npm run test` pass
+- [x] Consent `mode: 'strict'` set early (from Phase 5)
+- [x] First preview build works (14 Nov 2026, commit `438409b`)
 
 ### Phase 3: Brand
-- [ ] `src/styles/brand.css` and `theme.css`
-- [ ] Logo and favicons
-- [ ] `site.config.ts` and `nav.config.ts`
-- [ ] Site header and footer
-- [ ] `astro.config.mjs` URL settings
+- [x] `src/styles/brand.css` and `theme.css`
+- [x] Logo and favicons
+- [x] `site.config.ts` and `nav.config.ts`
+- [x] Site header and footer
+- [x] `astro.config.mjs` URL settings (and `wrangler.bandco.toml` `html_handling`)
+- [x] Preview checked on PC and phone (14 Nov 2026, commit `963d10a`)
 
 ### Phase 4: Pages (tick the "Must keep" items in the page-by-page review)
-- [ ] Policies: AI, Privacy, Terms
-- [ ] 404
-- [ ] About
-- [ ] Blog index and posts
-- [ ] Contact
-- [ ] Photography, holiday galleries, holiday gallery
-- [ ] Shop and product pages
-- [ ] Home
-- [ ] Search page on
+- [x] Policies: AI, Privacy, Terms (text identical to live, except Privacy clause 4.3, now v1.1.0)
+- [x] 404 (random memoji, Go Back, old copy; 404 analytics event left for Phase 5)
+- [x] About (Velocity Section, Faq and CTA; photo carousels with the new lightbox; Version 6 text)
+- [x] Blog index and posts (Velocity BlogLayout, unchanged; 6 posts, same URLs; post headings changed from h1 to h2; 3 text fixes in the v5 launch post (2 spelling, 1 heading wording); share and article_scroll events left for Phase 5)
+- [x] Contact (Web3Forms and hCaptcha in src/components/site/ContactForm.astro; status line, no React toast; botcheck spam trap; generate_lead event left for Phase 5)
+- [x] Photography, holiday galleries, holiday gallery (holidays collection in src/config/collections.ts; PhotoCarousel, new CSS-only PhotoGallery and HolidayCard; no React; 39 photos resized 125 MB to 29 MB)
+- [x] Shop and product pages (Sanity read with plain fetch, no packages; filters and sort with Velocity Sheet, Checkbox and Select and one short script; CSS-only product gallery; shop red darkened for AA; no React)
+- [x] Home (rotating hero on CSS scroll snap with pause, previous and next; 3 quick-link cards; What is B&Co; 3 newest Site Updates; SiteCta; no React; 6 photos 19.5 MB to 4.2 MB)
+- [x] Search page on (Velocity Pagefind page; Search in the footer Quick Links; the header search icon and Ctrl/⌘ + K open Pagefind's own search pop-up (Component UI, src/components/site/SiteSearch.astro: no package, loads on first use, site colours, full screen on a phone; Velocity has no search pop-up and its Dialog moves focus to the close button); result links without the end slash; controls and the CTA marked data-pagefind-ignore; English text in en.ts; 23 pages indexed, not Home, Blog list, Search or 404)
+- [x] Preview checked on PC and phone: https://upgrade-velocity-2-6-bandcov5.hbemails.workers.dev (22 November 2026, commit `4b77c95`)
 
 ### Phase 5: Analytics, consent and security
-- [ ] GA4 strict consent, 2 categories, page-view check
-- [ ] CSP allows Google, Web3Forms and hCaptcha only where used
-- [ ] `_redirects` and `_headers`
+- [x] GA4 strict consent, 2 categories, page-view check (consent.config.ts: version 2, Necessary and Analytics only, UK text; tested: no Google request before a choice or after "Decline", 1 page view per page after "Accept"; the footer "Cookie Preferences" link reopens the settings; the consent switches get their names in SiteFooter.astro, because Velocity's switch label has no text)
+  - Events (src/components/site/track.ts, sent only with analytics consent): `generate_lead` (contact), `page_not_found` (404), `search` (a result opened from the pop-up or the Search page), `use_filter` (shop), `photo_lightbox_open`, `share` and `article_scroll` 25/50/75% (blog posts). Dropped: `site_navigation`, `ui_interaction`, `cta_click`, `click_vinted`, `click_ebay` (GA4 enhanced measurement records outbound clicks).
+  - Preview builds keep the live GA4 ID (Harry's choice). Filter by host name in GA4.
+- [x] CSP allows Google, Web3Forms and hCaptcha only where used (no change: Velocity adds the Google hosts on every page because GA4 is set; Web3Forms and hCaptcha only on Contact; no CSP errors after "Accept")
+  - Note: every page allows `'wasm-unsafe-eval'` in script-src (WebAssembly only, for the Pagefind search pop-up in SiteSearch.astro). Keep it.
+- [x] `_redirects` and `_headers` (old redirects copied; old security headers plus `Content-Security-Policy: frame-ancestors 'none'`, because a meta CSP cannot block framing; year-long cache for `/_astro/*` only, because no page loads `/fonts/` (the font there is for the share images at build time))
+- [x] GA4 settings (Harry): enhanced measurement on, but "Site search" and "Page changes based on browser history events" off; Google signals and ads personalisation off; data retention 2 months; custom dimensions for the event parameters you want in reports
+  - Data retention stays at 14 months (Harry, 5 December 2026). Privacy Policy clause 7.2 says 14 months, so it agrees. If the GA4 setting changes, change clause 7.2 too.
+- [x] Preview checked on PC and phone: https://upgrade-velocity-2-6-bandcov5.hbemails.workers.dev (6 December 2026, commit `7bbc415`, with the Phase 6 check)
+
+### Phase 5b: Velocity 2.7.4 (Harry, 26 November 2026)
+- [x] Upgrade in place from 2.6.4 to 2.7.4 with the CLI (a dry run first). The CLI only replaced Velocity-owned files.
+  - The CLI adds `src/actions/index.ts` again. Delete it (a static build fails with Actions). `.velocity.json` now lists it as "seeded", so later upgrades do not add it again after you delete it.
+  - Git on Windows checks files out with CRLF line endings, so the CLI thinks that all Velocity files were edited and saves copies in `.velocity-backup/` (ignored by Git). Delete that folder after the checks.
+  - The CLI does not update `velocity-manifest.json`. It was replaced with the exact 2.7.4 file from Velocity (the owned-files list did not change). Do the same after each upgrade.
+  - The CLI added `@tailwindcss/typography` to `dependencies`. It is already in `devDependencies`, so the duplicate was removed.
+  - 2.7 changes that the site uses: native mobile menu (inert page, Esc), theme toggle (follows the computer's setting; `color-scheme` follows the theme), Sheet (shop filters) animates out, Input/Textarea/Select show an error after the visitor leaves an invalid field (contact form), the message box grows with its text (`autoResize`, on by default), the red `destructive` colour now works and passes AA, `BlogPosting` structured data on posts, logo data uses `/favicon.svg`.
+  - `src/components/site/track.ts` now sends with Velocity's `track()` (`src/lib/analytics.ts`, beacon transport) and keeps its own consent check. Velocity's `track()` does not check consent: in strict mode an event sent before "Accept" stays in dataLayer and goes to Google after a later "Accept".
+  - Tested: `npm run validate` (89 unit tests, `check:agent` 0 warnings); npm 10.9.2 `ci` and build; axe on all 27 pages (desktop light, phone dark); no Google request before a choice; mobile menu, theme toggle, shop filters, contact field errors (light and dark), search pop-up, carousel and lightbox tests.
+  - Not used (Harry, 26 November 2026): `data-track` click tracking (no consent check), consent `opt_out` mode (UK law needs opt-in).
+  - Options for later (Harry, 26 November 2026): `speculation: 'prerender'` in `site.config.ts` (test as a separate step after go-live); `createProductSchema()` on shop product pages, only where the page shows the price.
+- [x] Preview checked on PC and phone (6 December 2026, with the Phase 5 preview check above)
+
+### Phase 5c: Velocity 2.8.0 (Harry, 5 December 2026)
+- [x] Upgrade in place from 2.7.4 to 2.8.0 with the CLI (Harry ran the dry run and the upgrade, because the CLI needs an interactive terminal).
+  - Same steps after the upgrade as for 2.7.4: `velocity-manifest.json` replaced with the exact 2.8.0 file; the CLI added `@astrojs/node`, `@astrojs/vercel`, `@astrojs/netlify` and a second `@tailwindcss/typography` to `dependencies` again, so they were removed. `src/actions/` was not added. No `.velocity-backup/` this time.
+  - 2.8.0 changes: site hooks (`src/config/hooks.ts`, ours, empty, so Velocity works as it ships); blog posts for the RSS feed and share images come through `getPostSummaries()`; `netlify.toml` and `vercel.json` say `X-Frame-Options: SAMEORIGIN` (not used on Cloudflare). Our `public/_headers` keeps `X-Frame-Options: DENY` and `frame-ancestors 'none'`, because no page of this site shows another in a frame.
+  - Tested: npm 10.9.2 `ci`; `npm run validate` (93 unit tests, `check:agent` 0 warnings); 92 E2E tests; axe on all 29 pages; no page wider than a phone; carousel, lightbox and consent tests. The RSS feed and all 28 share images are identical to the 2.7.4 preview, and the page HTML is the same apart from the random mobile menu id.
 
 ### Phase 6: Test and go live
-- [ ] `npm run validate`, `npm run test:e2e`, `npm run check:agent`
-- [ ] Old and new sitemaps compared
-- [ ] Preview checked on Windows, Mac and a phone, light and dark
+- [x] `npm run validate`, `npm run test:e2e`, `npm run check:agent` (3 December 2026: 89 unit tests, 92 E2E tests, 0 warnings; the 8 skipped E2E tests are for the component showcase and the language switcher, which this site does not have)
+- [x] E2E on a static build: `playwright.config.ts` (Velocity-owned) starts `dist/server/entry.mjs`, which a static build does not have. Run `npx astro preview`, then `E2E_PORT=<its port> npx playwright test`. Replace `tests/e2e/forms.spec.ts` (it tests the Velocity Action forms, which this site does not use) with a Web3Forms test that stops the request before it is sent.
+  - Done: `forms.spec.ts` intercepts the Web3Forms and hCaptcha hosts, so no request leaves the test browser. It tests the missing security check, success, a Web3Forms error, and the form without JavaScript.
+  - `tests/e2e/site.ts` is Velocity-owned (an exception in the owned `tests/` folder) and adds a slash at the end of each address. This site has `trailingSlash: 'never'`, so `pages.spec.ts` removes that slash. Do not edit `site.ts`. If you restore it with Git on Windows, keep LF line endings, or `check:agent` reports it as edited.
+- [x] Old and new sitemaps compared (5 December 2026: the same 25 URLs, and each loads on the preview. The old redirects, RSS, robots, manifest, app icons, share images and email images work. New: `/search`. The old tab icons `/bncofavicon-light.png` and `/bncofavicon-dark.png` now redirect to `/favicon.svg`. The old `/zoom-cursor.svg` has no redirect, because only the old site's CSS used it.)
+- [x] Preview checked on Windows, Mac and a phone, light and dark (Harry, 6 December 2026, commit `7bbc415`)
+- [x] Vulnerabilities (option 1): run `npm audit` again. Remove `@astrojs/node`, `@astrojs/vercel` and `@astrojs/netlify`. Add overrides `fflate ^0.7.5`, `minimatch ^11.0.1`, and `postcss-selector-parser ^6.1.5` scoped to `@tailwindcss/typography` only. Test with npm 10.9.2 `ci`, lint, tests and build. Compare `dist/_astro` and `dist/og` with the build before.
+  - Done 5 December 2026. The audit had new findings since the plan, so the overrides are: `cross-spawn ^7.1.2`, `fflate ^0.7.5`, `minimatch ^11.0.10` (11.0.1 is now in the advisory range), and `postcss-selector-parser ^6.1.5` under `@tailwindcss/typography`. `wrangler` updated to 4.171.0 in its range (its `ws` is fixed), so `ws` needs no override.
+  - Tested: npm 10.9.2 `ci`; `npm run validate` (0 errors, 89 unit tests, `check:agent` 0 warnings); 92 E2E tests; `wrangler deploy --dry-run`. All 682 files in `dist/_astro` and `dist/og` are the same as before.
+  - Left: `astro` 7.4.5 (GHSA-r3h5-4585-7x3w). It is about the image endpoint in `@astrojs/node`, which this site does not have. The fix is `astro` 7.4.14 (Harry's choice).
+  - Remove the overrides when the packages that use them move to fixed versions (`npm ls <package>`).
 - [ ] Pull request merged, live site checked
+
+### After the upgrade: Mac (last step)
+- [ ] Install Node 24 LTS. Check with `node -v`.
+- [ ] Run `git switch master`, then `git pull`.
+- [ ] Delete `node_modules`, then run `npm install`.
+- [ ] Copy `.env` from Windows (Git does not hold it).
+- [ ] Add `.wrangler/` to `.git/info/exclude` (the Velocity `.gitignore` does not ignore it).
+- [ ] Run `npm run build`. It must pass.
+- [ ] Optional: in Claude Code, run `/mcp` and authenticate `cloudflare`.
 
 ---
 
@@ -154,7 +226,7 @@ Option B is the better choice for your site. Your view that Option A is "whack-a
 
 1. Make the branch `upgrade/velocity-2.6` from `master`.
 2. Make a fresh 2.6.2 project with the CLI in a temporary folder. Copy it into the branch. The CLI writes a new `.velocity.json` with the correct file hashes for future upgrades.
-3. Keep the old site open beside the new one. Use a Git worktree: `git worktree add ../bandcov5-old master`. VSCode can open both folders. You copy from the old folder to the new one.
+3. Keep the old site open beside the new one. Use a Git worktree: `git worktree add --detach ../bandcov5-old master`. VSCode can open both folders. You copy from the old folder to the new one.
 4. Keep `bandco-shop/` (Sanity Studio) as it is. It is separate and the upgrade does not affect it.
 5. When all pages pass, merge the branch into `master` with a pull request.
 
@@ -304,7 +376,7 @@ Do these steps in the VSCode integrated terminal. The commands work in PowerShel
 
 1. Install Node.js 24 LTS on both computers (from nodejs.org, or with `nvm`). Check with `node -v`. It must show `v24` or at minimum `v22.23.4`.
 2. In VSCode, open the bandcov5 folder. Make sure there are no uncommitted changes. Run `git switch master` and `git pull`.
-3. Make a copy of the old site for reference, beside the repository: `git worktree add ../bandcov5-old master. In VSCode, use **File > Add Folder to Workspace** to show bandcov5-old` next to `bandcov5`.
+3. Make a copy of the old site for reference, beside the repository: `git worktree add --detach ../bandcov5-old master`. Use `--detach`, because Git does not let `master` be checked out in 2 folders. Do not commit in `bandcov5-old`. In VSCode, use **File > Add Folder to Workspace** to show `bandcov5-old` next to `bandcov5`.
 4. Make the branch: `git switch -c upgrade/velocity-2.6`.
 5. Do the Cloudflare steps in Phase 1 of the next section (Node version and preview builds).
 
@@ -329,7 +401,7 @@ Do these steps in the VSCode integrated terminal. The commands work in PowerShel
 3. Fill in `src/config/site.config.ts`: name, URL, description, social links, theme colour, `defaultTheme`.
 4. Set the navigation in `src/config/nav.config.ts`.
 5. Set up the header and footer through `src/components/site/SiteHeader.astro` and `SiteFooter.astro`.
-6. Keep the build settings that your URLs need, in `astro.config.mjs`: `trailingSlash: 'never'` and `build.format: 'file'`. Remove the adapter set-up (see the Cloudflare section).
+6. Keep the build settings that your URLs need: `trailingSlash: 'never'` in `astro.config.mjs`, and `html_handling = "drop-trailing-slash"` in `wrangler.bandco.toml` (not `build.format: 'file'`; see Facts). Remove the adapter set-up (see the Cloudflare section).
 7. Run `npm run dev`. Check the empty site in light and dark mode. Commit.
 
 ### Phase 4: Move the pages, one at a time
@@ -368,7 +440,7 @@ For each page:
 5. Merge. Cloudflare builds and deploys `master`.
 6. After 1 week with no problems, remove the old worktree: `git worktree remove ../bandcov5-old`. Delete `../velocity-fresh`.
 
-**Future Velocity upgrades:** On a new branch, run `npx create-velocity-astro@latest upgrade --dry-run`, then `npx create-velocity-astro@latest upgrade`. Because you did not edit Velocity files, there are no conflicts.
+**Future Velocity upgrades:** On a new branch, run `npx create-velocity-astro@latest upgrade --dry-run`, then `npx create-velocity-astro@latest upgrade`. Because you did not edit Velocity files, there are no conflicts. After the upgrade, remove the 3 server adapters again (`npm uninstall @astrojs/node @astrojs/vercel @astrojs/netlify`), and check that `astro.config.mjs` still has no adapter.
 
 ## Cloudflare steps
 
@@ -498,6 +570,15 @@ If both exist, it works. If not, make one:
 The hook URL works as a password. Do not put it in Git or in a chat.
 
 ## Move from brightonandco.co.uk to bandco.uk
+
+**Decisions (Harry, 5 December 2026):** Go live with the upgrade on 6 December 2026 first. The next project is the rebrand from "Brighton and Co" to "B&Co" together with this domain move, so that visitors see the new name and address at the same time, Google gets 1 change of address and the policies get 1 new version.
+- The About page says "formerly Brighton and Co". Other text, including the policies and the 6 blog posts, says "B&Co".
+- The blog post URLs (`/blog/brighton-and-co-v5...`) stay the same. Only their text changes.
+- `bandco.uk` is already in Harry's Cloudflare account.
+- Each policy (Terms, Privacy, AI) gets a new version and `updated` date in `src/config/policies.config.ts`.
+- Plan mode first: list every change for Harry's approval before files change.
+- Rename the GitHub repo from `bandcov5` to `bandcov6` in this project (Harry, 6 December 2026). Do not split the new site into a new repo. After the rename, check the build connection in Workers & Pages > bandcov5 > Settings > Build, and reconnect it if necessary. Update `CLAUDE.md`, the README and the `package.json` name. Keep the Worker name `bandcov5` (a new name makes a new Worker). Before you rename the local folder, copy the Claude Code project memory to the new path.
+- After the go-live merge, tag the release `v6.0.0` on `master`.
 
 Move the domain after the upgrade is live and stable, as a separate change. Then, if a problem occurs, you know which change caused it. The move takes about 1 hour of work. Search results can take some weeks to change to the new domain.
 

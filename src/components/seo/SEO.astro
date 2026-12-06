@@ -1,7 +1,7 @@
 ---
 import siteConfig from '@/config/site.config';
-import { cleanPath } from '@/lib/url';
-import { getOgPages } from '@/lib/og-pages';
+import { siteHooks } from '@/lib/hooks';
+import { shareCardPath } from '@/lib/share-card';
 
 interface Props {
   title?: string;
@@ -28,23 +28,25 @@ const {
   nofollow = false,
 } = Astro.props;
 
-const pageTitle = title ? `${title} — ${siteConfig.name}` : siteConfig.name;
+// The project's pageHead hook (src/config/hooks.ts) may say something else; what it leaves out stays the page's.
+const said = (await siteHooks().pageHead?.(Astro, { title, description, noindex })) ?? {};
+const headTitle = said.title ?? title;
+const headDescription = said.description ?? description;
+const headNoindex = said.noindex ?? noindex;
+const pageTitle = said.fullTitle ?? (headTitle ? `${headTitle} — ${siteConfig.name}` : siteConfig.name);
 
-const path = cleanPath(Astro.url);
-const canonicalURL = new URL(path, Astro.site);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // Process image - use dynamic OG image if no custom image provided
 let ogImage: string;
 if (image) {
   ogImage = image.startsWith('http') ? image : new URL(image, Astro.site).toString();
 } else {
-  // This page's generated image (see src/lib/og-pages.ts), or the homepage image if it has none
-  const slug = path === '/' ? 'index' : path.slice(1);
-  const generated = new Set((await getOgPages()).map((page) => page.slug));
-  ogImage = new URL(`/og/${generated.has(slug) ? slug : 'index'}.png`, Astro.site).toString();
+  // The card src/pages/og/[...slug].png.ts generates for this address
+  ogImage = new URL(shareCardPath(Astro.url.pathname), Astro.site).toString();
 }
 
-const robotsContent = [noindex ? 'noindex' : 'index', nofollow ? 'nofollow' : 'follow'].join(', ');
+const robotsContent = [headNoindex ? 'noindex' : 'index', nofollow ? 'nofollow' : 'follow'].join(', ');
 
 // Normalize BCP-47 locale (e.g. "en") to OG language_TERRITORY format (e.g. "en_US")
 const localeMap: Record<string, string> = {
@@ -57,8 +59,8 @@ const locale = rawLocale.includes('_') || rawLocale.includes('-')
   ? rawLocale.replace('-', '_')
   : (localeMap[rawLocale] || `${rawLocale}_${rawLocale.toUpperCase()}`);
 
-// Determine OG image metadata — only emit width/height/type for generated (1200x630) images
-const isGeneratedOgImage = !image || image.startsWith('/og/');
+// Determine OG image metadata — only emit width/height/type for the auto-generated fallback
+const isGeneratedOgImage = !image;
 const extToMime: Record<string, string> = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml',
@@ -72,7 +74,7 @@ const ogImageType = isGeneratedOgImage ? 'image/png' : getImageType(ogImage);
 
 <!-- Primary Meta Tags -->
 <title>{pageTitle}</title>
-<meta name="description" content={description} />
+<meta name="description" content={headDescription} />
 <link rel="canonical" href={canonicalURL.toString()} />
 <meta name="robots" content={robotsContent} />
 
@@ -81,7 +83,7 @@ const ogImageType = isGeneratedOgImage ? 'image/png' : getImageType(ogImage);
 <meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:image" content={ogImage} />
 <meta property="og:url" content={canonicalURL.toString()} />
-<meta property="og:description" content={description} />
+<meta property="og:description" content={headDescription} />
 <meta property="og:site_name" content={siteConfig.name} />
 <meta property="og:locale" content={locale} />
 <meta property="og:image:alt" content={imageAlt || pageTitle} />
@@ -98,7 +100,7 @@ const ogImageType = isGeneratedOgImage ? 'image/png' : getImageType(ogImage);
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={pageTitle} />
-<meta name="twitter:description" content={description} />
+<meta name="twitter:description" content={headDescription} />
 <meta name="twitter:image" content={ogImage} />
 {siteConfig.twitter?.site && <meta name="twitter:site" content={siteConfig.twitter.site} />}
 {siteConfig.twitter?.creator && <meta name="twitter:creator" content={siteConfig.twitter.creator} />}

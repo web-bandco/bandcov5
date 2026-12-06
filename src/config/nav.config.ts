@@ -1,28 +1,85 @@
 /**
- * Navigation Configuration
+ * Navigation & route configuration
  *
- * Defines which pages appear in the site navigation and their display order.
- * Astro handles routing via the filesystem — this only controls nav menus.
+ * - `routes`: every static page and its URL slug, per locale. Used to build
+ *   localized links, hreflang alternates and the [lang] pages.
+ * - `navItems`: what appears in the header and footer nav, in order.
+ * - `headerConfig` / `footerConfig`: header CTA and actions, footer extra links.
+ *
+ * Labels may be translation keys ('nav.blog') or plain text ('Pricing').
+ * Astro still routes from the filesystem. This file only controls links and menus.
+ * `npm create velocity-astro --pages` adds entries here for you.
  */
 
+export interface RouteDefinition {
+  /** URL path for the default locale, without slashes ('' = home). */
+  path: string;
+  /**
+   * Translated slugs for other locales, e.g. { es: 'sobre-nosotros' }. Falls back to `path`.
+   * Not available for `blog`, whose pages live in a fixed folder.
+   */
+  slugs?: Partial<Record<string, string>>;
+  /** Set false for pages that only exist in the default locale. */
+  localized?: boolean;
+}
+
+export const routes = {
+  home: { path: '' },
+  about: { path: 'about' },
+  shop: { path: 'shop' },
+  blog: { path: 'blog' },
+  photography: { path: 'photography' },
+  contact: { path: 'contact' },
+  search: { path: 'search', slugs: { es: 'buscar', fr: 'recherche' } },
+} satisfies Record<string, RouteDefinition>;
+
+export type RouteId = keyof typeof routes;
+
 export interface NavItem {
+  /** Translation key or plain text */
   label: string;
-  href: string;
   order: number;
+  /** Internal route (localized automatically) */
+  route?: RouteId;
+  /** Any other link: an absolute path, a #hash or an external URL */
+  href?: string;
+  external?: boolean;
 }
 
 export const navItems: NavItem[] = [
-  { label: 'About', href: '/about', order: 1 },
-  { label: 'Shop', href: '/shop', order: 2 },
-  { label: 'Blog', href: '/blog', order: 3 },
-  { label: 'Photography', href: '/photography', order: 4 },
-  { label: 'Contact', href: '/contact', order: 5 },
-
+  { label: 'About', route: 'about', order: 1 },
+  { label: 'Shop', route: 'shop', order: 2 },
+  { label: 'Blog', route: 'blog', order: 3 },
+  { label: 'Photography', route: 'photography', order: 4 },
+  { label: 'Contact', route: 'contact', order: 5 },
 ];
 
-/**
- * Get navigation items sorted by order
- */
+export interface HeaderAction {
+  icon: string;
+  href: string;
+  /** Translation key or plain text (used as the accessible name) */
+  label: string;
+  iconOnly?: boolean;
+  target?: string;
+}
+
+/** Defaults for <Header />. Props passed to Header still win. */
+export const headerConfig: {
+  cta?: { label: string; href: string };
+  actions: HeaderAction[];
+  /** Extra items shown before the nav, e.g. landing-page anchors */
+  extraNav: NavItem[];
+} = {
+  actions: [],
+  extraNav: [],
+};
+
+/** Defaults for <Footer />. */
+export const footerConfig: { extraLinks: NavItem[] } = {
+  extraLinks: [],
+};
+
+/** Navigation items sorted by order. */
 export function getNavItems(): NavItem[] {
   return [...navItems].sort((a, b) => a.order - b.order);
 }

@@ -1,0 +1,62 @@
+---
+/** velocity-allow-hardcoded: this site has one language (English).
+ *
+ * Your site's header. Every layout renders this file, so a change here reaches
+ * every page, and upgrades never overwrite it.
+ *
+ * Set defaults on <Header /> below, or replace it with your own markup. If your
+ * header isn't fixed, or isn't 4rem tall, set --header-offset in your theme.
+ */
+import type { ComponentProps } from 'astro/types';
+import { Image } from 'astro:assets';
+import Header from '@/components/layout/Header.astro';
+import ThemeToggle from '@/components/layout/ThemeToggle.astro';
+import Button from '@/components/ui/form/Button/Button.astro';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import LinktreeIcon from '@/components/site/LinktreeIcon.astro';
+import SiteSearch from '@/components/site/SiteSearch.astro';
+import siteConfig from '@/config/site.config';
+import logomark from '@/assets/branding/logomark.svg';
+import logomarkDark from '@/assets/branding/logomark-dark.svg';
+
+type Props = ComponentProps<typeof Header>;
+---
+
+<Header position="fixed" size="lg" showActiveState showCta={false} {...Astro.props}>
+  <a href="/" slot="logo" class="flex items-center gap-2">
+    <Image src={logomark} alt="" layout="fixed" width={24} height={24} loading="eager" class="dark:hidden" />
+    <Image src={logomarkDark} alt="" layout="fixed" width={24} height={24} loading="eager" class="hidden dark:block" />
+    <span class="font-display text-xl font-bold tracking-tight text-accent">{siteConfig.name}</span>
+  </a>
+
+  <Fragment slot="actions">
+    <Button variant="ghost" size="sm" icon href="/search" aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K" data-search-open>
+      <Icon name="search" size="md" />
+    </Button>
+    <SiteSearch />
+    <ThemeToggle />
+    <Button
+      variant="ghost"
+      size="sm"
+      icon
+      href="https://linktr.ee/brightonandco"
+      target="_blank"
+      aria-label="Brighton and Co on Linktree (opens in a new tab)"
+    >
+      <LinktreeIcon />
+    </Button>
+  </Fragment>
+</Header>
+
+<script>
+  // Favicon follows the theme toggle, not only the system setting.
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (icon) {
+    const root = document.documentElement;
+    const update = () => {
+      icon.href = root.classList.contains('dark') ? '/favicon-dark.svg' : '/favicon.svg';
+    };
+    update();
+    new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
+</script>

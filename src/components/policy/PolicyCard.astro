@@ -1,6 +1,6 @@
 ---
 /**
- * PolicyCard
+ * PolicyCard (velocity-allow-hardcoded: this site has one language, English)
  * Link card for a policy in the Policy Hub (About page and policy pages).
  */
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
@@ -18,8 +18,6 @@ const { policy, class: className } = Astro.props;
 
 <a
   href={policy.href}
-  data-analytics-nav="Policy Hub"
-  data-nav-label={policy.title}
   class={cn(
     'group flex flex-col h-full rounded-3xl border border-border p-8 shadow-sm hover-lift outline-none focus-visible:ring-2 focus-visible:ring-ring',
     className

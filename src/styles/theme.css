@@ -1,0 +1,12 @@
+/* =============================================================================
+   Active theme
+   =============================================================================
+   Change this import to switch themes. Upgrades never overwrite this file.
+   To use the midnight theme:
+     @import './themes/midnight.css';
+   ============================================================================= */
+
+@import './themes/default.css';
+
+/* Brighton and Co brand (loads last, so it wins) */
+@import './brand.css';

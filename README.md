@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/assets/branding/logomark.png" alt="Brighton and Co" width="200" />
+  <img src="src/assets/branding/logomark.svg" alt="Brighton and Co" width="200" />
 </p>
 
 <p align="center">
