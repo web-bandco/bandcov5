@@ -577,6 +577,8 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 - `bandco.uk` is already in Harry's Cloudflare account.
 - Each policy (Terms, Privacy, AI) gets a new version and `updated` date in `src/config/policies.config.ts`.
 - Plan mode first: list every change for Harry's approval before files change.
+- Rename the GitHub repo from `bandcov5` to `bandcov6` in this project (Harry, 6 December 2026). Do not split the new site into a new repo. After the rename, check the build connection in Workers & Pages > bandcov5 > Settings > Build, and reconnect it if necessary. Update `CLAUDE.md`, the README and the `package.json` name. Keep the Worker name `bandcov5` (a new name makes a new Worker). Before you rename the local folder, copy the Claude Code project memory to the new path.
+- After the go-live merge, tag the release `v6.0.0` on `master`.
 
 Move the domain after the upgrade is live and stable, as a separate change. Then, if a problem occurs, you know which change caused it. The move takes about 1 hour of work. Search results can take some weeks to change to the new domain.
 
