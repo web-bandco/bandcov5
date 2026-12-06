@@ -38,7 +38,7 @@ export const policies: Policy[] = [
     href: '/about/privacy',
     icon: 'shield',
     description: 'What information is collected when you visit, why, and your rights over it.',
-    version: '1.1.0',
+    version: '1.2.0',
     published: '2026-10-17',
     updated: '2026-12-06',
     draft: false,
