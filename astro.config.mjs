@@ -137,7 +137,9 @@ export default defineConfig({
     // time (see Analytics.astro → Astro.csp.insertScriptResource).
     csp: {
       scriptDirective: {
-        resources: ["'self'"],
+        // Cloudflare Web Analytics: Cloudflare adds its beacon script to each
+        // page on the live domain (automatic setup), so its host must be allowed.
+        resources: ["'self'", 'https://static.cloudflareinsights.com'],
       },
       styleDirective: {
         resources: [
