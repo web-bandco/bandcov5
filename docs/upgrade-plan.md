@@ -148,6 +148,8 @@
 - [x] `bandco-shop/package-lock.json` repaired (Harry approved). `npm ci` failed, because the lockfile did not agree with `package.json`. Only small command-line packages changed. Sanity, React and ESLint keep their versions. The Studio builds.
 - [x] Tested: `npm ci --dry-run` with npm 10.9.2 (site and Studio); lint, type check, 93 unit tests, build, `check:agent` (0 warnings); 92 E2E tests. The 28 skipped tests are for the component showcase and a second language. This site has neither.
 - [x] All 29 pages compared with the live site (desktop light, phone dark). The text is the same, apart from the version number. Visible change: the breadcrumb arrows are smaller, so long breadcrumbs use fewer lines on a phone.
+- [x] Theme switch (Harry, 25 December 2026): the whole page cross-fades as one picture, as on version 5 (0.3 s). Script in `SiteHeader.astro`, CSS in `brand.css`. The Velocity toggle still changes and stores the theme. With reduced motion, the theme changes immediately.
+- [x] "Browse the Shop" button in `SiteCta.astro` (Harry, 25 December 2026): teal at rest, the shop gradient on hover, press and keyboard focus (`.shop-cta` in `brand.css`; white text 4.62:1). Tests for both: `tests/e2e/theme.spec.ts` (97 E2E tests in total).
 - [ ] Preview checked on PC and phone
 - [ ] Pull request merged, live site checked
   - `npm audit`: 6 findings (2 high), all from `svgo` in Astro. No fix without forced major versions. Astro uses `svgo` only for the optional SVG optimiser, which this site does not use. Left as it is. Check again when Astro updates `svgo`.
@@ -595,6 +597,7 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 - Plan mode first: list every change for Harry's approval before files change.
 - Rename the GitHub repo from `bandcov5` to `bandcov6` in this project (Harry, 6 December 2026). Do not split the new site into a new repo. After the rename, check the build connection in Workers & Pages > bandcov5 > Settings > Build, and reconnect it if necessary. Update `CLAUDE.md`, the README and the `package.json` name. Keep the Worker name `bandcov5` (a new name makes a new Worker). Before you rename the local folder, copy the Claude Code project memory to the new path.
 - After the go-live merge, tag the release `v6.0.0` on `master`.
+- Order (Harry, 25 December 2026): first 6.0.1 goes live. Then the name change starts on its own branch as 6.1.0, and goes live together with the domain move. Terms clause 1.2 keeps "Brighton and Co" as a definition.
 
 Move the domain after the upgrade is live and stable, as a separate change. Then, if a problem occurs, you know which change caused it. The move takes about 1 hour of work. Search results can take some weeks to change to the new domain.
 
