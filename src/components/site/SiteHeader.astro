@@ -49,6 +49,47 @@ type Props = ComponentProps<typeof Header>;
 </Header>
 
 <script>
+  // Theme switch: the whole page cross-fades from the old theme to the new one as one
+  // picture (CSS in brand.css). Velocity's toggle still changes and stores the theme:
+  // this holds back the click, then sends it again inside a view transition.
+  // Without view transitions, or with reduced motion, the theme changes at once.
+  const page = document.documentElement;
+  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let sending = false;
+  let switches = 0; // only the latest switch ends the switching state
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const toggle = (event.target as Element).closest<HTMLElement>('[data-theme-toggle]');
+      if (!toggle || sending) return;
+      event.stopImmediatePropagation();
+
+      const apply = () => {
+        sending = true;
+        // Not toggle.click(): browsers ignore it while a key press is still clicking
+        toggle.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        sending = false;
+      };
+      const id = ++switches;
+      const done = () => {
+        if (id === switches) page.classList.remove('theme-switching');
+      };
+
+      page.classList.add('theme-switching');
+      if (document.startViewTransition && !lessMotion.matches) {
+        document.startViewTransition(apply).finished.finally(done);
+      } else {
+        apply();
+        page.getBoundingClientRect(); // use the new colours before transitions come back
+        done();
+      }
+    },
+    { capture: true }
+  );
+</script>
+
+<script>
   // Favicon follows the theme toggle, not only the system setting.
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (icon) {

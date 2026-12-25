@@ -150,3 +150,58 @@
   /* The live colours, for text on a dark background (the home hero) */
   --shop-gradient-bright: linear-gradient(135deg, #ff0055, #ff2e43);
 }
+
+/* "Browse the Shop" button: the brand button at rest, the shop gradient on hover, press
+   and keyboard focus. The gradient sits under the button's own sweep of light (::after)
+   and fades in and out, because a background gradient cannot fade. White text on it
+   is 4.62:1. A phone has no hover, so the gradient shows while the button is pressed. */
+.shop-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+  background-image: var(--shop-gradient);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-slow) var(--ease-out);
+}
+
+.shop-cta:is(:active, :focus-visible) {
+  --color-brand-fill: #e1273a;
+  --color-brand-fill-hover: #e1273a;
+  --color-brand-ink: #ffffff;
+}
+
+.shop-cta:is(:active, :focus-visible)::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .shop-cta:hover {
+    --color-brand-fill: #e1273a;
+    --color-brand-fill-hover: #e1273a;
+    --color-brand-ink: #ffffff;
+  }
+
+  .shop-cta:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Theme switch (see SiteHeader): the whole page cross-fades as one picture, as on
+   version 5. During the switch only movement transitions run, so a moving carousel
+   carries on, and no part changes colour before or after the rest. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-property: transform, translate, scale, rotate, opacity, filter, width, left, right !important;
+}
+
+html.theme-switching::view-transition {
+  pointer-events: none; /* a second press during the fade still reaches the toggle */
+}
+
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation-duration: var(--transition-slow);
+}

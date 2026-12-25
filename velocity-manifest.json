@@ -1,5 +1,5 @@
 {
-  "version": "2.8.0",
+  "version": "2.12.1",
   "minCliVersion": "2.0.0",
   "files": {
     "safe": [
@@ -87,9 +87,9 @@
   },
   "dependencies": {
     "update": {
-      "astro": "7.4.5",
-      "@astrojs/mdx": "8.1.2",
-      "@astrojs/react": "7.1.2",
+      "astro": "7.5.0",
+      "@astrojs/mdx": "8.2.0",
+      "@astrojs/react": "7.1.10",
       "@astrojs/sitemap": "^3.7.4",
       "@astrojs/check": "0.9.12",
       "@tailwindcss/vite": "^4.3.4",
@@ -127,9 +127,9 @@
     "add": {
       "class-variance-authority": "^0.7.1",
       "lucide": "^1.70.0",
-      "@astrojs/node": "11.1.9",
-      "@astrojs/vercel": "11.0.18",
-      "@astrojs/netlify": "8.2.11",
+      "@astrojs/node": "11.2.0",
+      "@astrojs/vercel": "12.0.1",
+      "@astrojs/netlify": "8.2.15",
       "@tailwindcss/typography": "^0.5.20"
     },
     "addDev": {
@@ -574,6 +574,42 @@
       "toVersion": "2.8.0",
       "title": "Site hooks: change what Velocity's own files do without editing them",
       "description": "Adds `src/config/hooks.ts`, an empty set of site hooks that upgrades never replace. `BaseLayout`, `SEO.astro`, `src/i18n/index.ts`, the RSS feed and share images now ask these hooks. With none set, every page is exactly as before. If you edited any of those files to change the favicon, `<html>` attributes, page titles, translations or where posts come from, move that change into `src/config/hooks.ts`. `vercel.json` and `netlify.toml` now send `X-Frame-Options: SAMEORIGIN` instead of `DENY`. Nothing needs doing."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.9.0",
+      "title": "Astro 7.5",
+      "description": "Updates Astro to 7.5.0 and its adapters. Nothing needs doing.\n\nOn Vercel, `@astrojs/vercel` 12 runs functions on Node.js 26 when the build runs on Node.js 26. An open `engines.node` range such as `>=22` can cause that. To stay on Node.js 24, set `\"engines\": { \"node\": \"24.x\" }`."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.10.0",
+      "title": "Velocity UI: 15 new components, quality pass, shadcn registry",
+      "description": "New components arrive in src/components/ui/. Breadcrumbs, the theme toggle and blog posts now use the new Breadcrumb, ThemeToggle and Prose components; they look the same. New UI strings in ui.ts (a11y.* and form.noResults, form.showOptions) follow your translations if you override them. FormField (yours, in src/components/patterns/) is not replaced: if your copy uses `slot=\"input\"` with an id, the label isn't linked to the field. Velocity's new version takes `for=\"<field id>\"`, so copy it from a new project if you want the fix. Nothing else needs doing."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.10.1",
+      "title": "HoverCard and Tooltip work on touch screens",
+      "description": "Nothing needs doing."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.11.0",
+      "title": "Velocity UI: sections take your own cards, Honeypot, FieldError, AccordionItem, Sheet and Dialog skins",
+      "description": "Nothing needs doing. New props only; existing pages render as before."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.12.0",
+      "title": "The weight of the deployvelocity.com buttons, and rel",
+      "description": "Button.astro, Button.tsx's variants and index.ts are replaced. Outline buttons now have a card background instead of a transparent one; nothing needs doing."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.12.1",
+      "title": "Components fit a phone: Carousel, Pagination, Tooltip, NpmCopyButton, AvatarGroup",
+      "description": "Nothing needs doing."
     }
   ],
   "scaffold": {
@@ -647,7 +683,10 @@
         "icon",
         "logo",
         "newsletter-form",
-        "search-input"
+        "search-input",
+        "breadcrumb",
+        "prose",
+        "theme-toggle"
       ]
     },
     "cleanup": [
@@ -664,7 +703,10 @@
       ".github/workflows/release.yml",
       ".github/pull_request_template.md",
       "scripts/release.mjs",
-      "tests/unit/release.test.ts"
+      "tests/unit/release.test.ts",
+      "scripts/ui-registry.mjs",
+      "src/pages/r",
+      "tests/unit/ui-registry.test.ts"
     ],
     "cleanupScripts": [
       "test:scaffold",

@@ -4,7 +4,7 @@ Personal website of Harry B. Astro site built on the Velocity starter, deployed 
 
 ## Current work
 
-The site is moving from Velocity 1.0.0 to Velocity 2.8.0 by a rebuild on branch `upgrade/velocity-2.6`. The rebuild started on 2.6.4 and was upgraded in place to 2.7.4, then to 2.8.0. The branch keeps its name, so the Cloudflare preview address stays the same.
+Version 6 is live (6 December 2026, Velocity 2.8.0). The site is now moving to Velocity 2.12.1 and Astro 7.5.3 on branch `upgrade/velocity-2.12` (Phase 5d in the plan).
 Read `docs/upgrade-plan.md` before any work. It holds the decisions, the facts, the progress checklist and the full guide.
 
 ## Rules

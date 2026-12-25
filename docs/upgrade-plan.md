@@ -18,7 +18,7 @@
 | Topic | Decision |
 | --- | --- |
 | Method | Option B: a fresh Velocity 2.6.4 project on branch `upgrade/velocity-2.6`, then rebuild each page. |
-| Velocity version | 2.7.4 (Harry, 26 November 2026). The 2.6.4 rebuild was upgraded in place with `npx create-velocity-astro@2.3.2 upgrade --ref v2.7.4`. The branch keeps the name `upgrade/velocity-2.6`, so the Cloudflare preview address stays the same. |
+| Velocity version | Now 2.12.1, on branch `upgrade/velocity-2.12` (Phase 5d). Before: 2.8.0 (Harry, 5 December 2026), and 2.7.4 (Harry, 26 November 2026). The 2.6.4 rebuild was upgraded in place with `npx create-velocity-astro@2.3.2 upgrade --ref v2.7.4`. The branch keeps the name `upgrade/velocity-2.6`, so the Cloudflare preview address stays the same. |
 | Velocity files | Never edit Velocity-owned files (the `files.safe` list in `velocity-manifest.json`, and `.velocity.json` hashes). Put changes only in files that Velocity gives to the project. |
 | Build | Fully static. No server adapter. No Astro Actions (`src/actions/` removed). |
 | Contact form | Keep Web3Forms with hCaptcha. Do not use the Velocity `ContactForm` or `NewsletterForm`. |
@@ -141,6 +141,22 @@
   - 2.8.0 changes: site hooks (`src/config/hooks.ts`, ours, empty, so Velocity works as it ships); blog posts for the RSS feed and share images come through `getPostSummaries()`; `netlify.toml` and `vercel.json` say `X-Frame-Options: SAMEORIGIN` (not used on Cloudflare). Our `public/_headers` keeps `X-Frame-Options: DENY` and `frame-ancestors 'none'`, because no page of this site shows another in a frame.
   - Tested: npm 10.9.2 `ci`; `npm run validate` (93 unit tests, `check:agent` 0 warnings); 92 E2E tests; axe on all 29 pages; no page wider than a phone; carousel, lightbox and consent tests. The RSS feed and all 28 share images are identical to the 2.7.4 preview, and the page HTML is the same apart from the random mobile menu id.
 
+### Phase 5d: Velocity 2.12.1 and Astro 7.5.3 (Harry, December 2026)
+- [x] Upgrade in place from 2.8.0 to 2.12.1 on Windows (19 December 2026, branch `upgrade/velocity-2.12`, site version 6.0.1).
+- [x] Work continued on the Mac (24 December 2026). All 285 Velocity-owned files match 2.12.1.
+- [x] `astro` 7.5.2 to 7.5.3 (bug fixes only). The share images, the page list and the sitemap are the same as with 7.5.2.
+- [x] `bandco-shop/package-lock.json` repaired (Harry approved). `npm ci` failed, because the lockfile did not agree with `package.json`. Only small command-line packages changed. Sanity, React and ESLint keep their versions. The Studio builds.
+- [x] Tested: `npm ci --dry-run` with npm 10.9.2 (site and Studio); lint, type check, 93 unit tests, build, `check:agent` (0 warnings); 92 E2E tests. The 28 skipped tests are for the component showcase and a second language. This site has neither.
+- [x] All 29 pages compared with the live site (desktop light, phone dark). The text is the same, apart from the version number. Visible change: the breadcrumb arrows are smaller, so long breadcrumbs use fewer lines on a phone.
+- [x] Theme switch (Harry, 25 December 2026): the whole page cross-fades as one picture, as on version 5 (0.3 s). Script in `SiteHeader.astro`, CSS in `brand.css`. The Velocity toggle still changes and stores the theme. With reduced motion, the theme changes immediately.
+- [x] "Browse the Shop" button in `SiteCta.astro` (Harry, 25 December 2026): teal at rest, the shop gradient on hover, press and keyboard focus (`.shop-cta` in `brand.css`; white text 4.62:1). Tests for both: `tests/e2e/theme.spec.ts` (97 E2E tests in total).
+- [ ] Preview checked on PC and phone
+- [ ] Pull request merged, live site checked
+  - `npm audit`: 6 findings (2 high), all from `svgo` in Astro. No fix without forced major versions. Astro uses `svgo` only for the optional SVG optimiser, which this site does not use. Left as it is. Check again when Astro updates `svgo`.
+  - `astro preview` now runs in the background. Stop it with `npx astro preview stop`, or the next test can use the old server.
+  - `eslint .` fails if the packages in `bandco-shop/node_modules` are old. Run `npm ci` in `bandco-shop/` after a pull that changes its lockfile.
+  - Some packages ask for Node 24.16 or later. 24.11 gives warnings, but all checks pass.
+
 ### Phase 6: Test and go live
 - [x] `npm run validate`, `npm run test:e2e`, `npm run check:agent` (3 December 2026: 89 unit tests, 92 E2E tests, 0 warnings; the 8 skipped E2E tests are for the component showcase and the language switcher, which this site does not have)
 - [x] E2E on a static build: `playwright.config.ts` (Velocity-owned) starts `dist/server/entry.mjs`, which a static build does not have. Run `npx astro preview`, then `E2E_PORT=<its port> npx playwright test`. Replace `tests/e2e/forms.spec.ts` (it tests the Velocity Action forms, which this site does not use) with a Web3Forms test that stops the request before it is sent.
@@ -158,12 +174,12 @@
   - Windows: Git for Windows sets `core.autocrlf=true`, so a branch switch wrote CRLF files and `check:agent` reported 199 edited files. This repo now has `core.autocrlf input` (local setting, not in Git).
 
 ### After the upgrade: Mac (last step)
-- [ ] Install Node 24 LTS. Check with `node -v`.
+- [x] Install Node 24 LTS. Check with `node -v`. (24.24.0 with nvm, 24 December 2026)
 - [ ] Run `git switch master`, then `git pull`.
 - [ ] Delete `node_modules`, then run `npm install`.
 - [ ] Copy `.env` from Windows (Git does not hold it).
-- [ ] Add `.wrangler/` to `.git/info/exclude` (the Velocity `.gitignore` does not ignore it).
-- [ ] Run `npm run build`. It must pass.
+- [x] Add `.wrangler/` to `.git/info/exclude` (the Velocity `.gitignore` does not ignore it).
+- [x] Run `npm run build`. It must pass.
 - [ ] Optional: in Claude Code, run `/mcp` and authenticate `cloudflare`.
 
 ---
@@ -581,6 +597,7 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 - Plan mode first: list every change for Harry's approval before files change.
 - Rename the GitHub repo from `bandcov5` to `bandcov6` in this project (Harry, 6 December 2026). Do not split the new site into a new repo. After the rename, check the build connection in Workers & Pages > bandcov5 > Settings > Build, and reconnect it if necessary. Update `CLAUDE.md`, the README and the `package.json` name. Keep the Worker name `bandcov5` (a new name makes a new Worker). Before you rename the local folder, copy the Claude Code project memory to the new path.
 - After the go-live merge, tag the release `v6.0.0` on `master`.
+- Order (Harry, 25 December 2026): first 6.0.1 goes live. Then the name change starts on its own branch as 6.1.0, and goes live together with the domain move. Terms clause 1.2 keeps "Brighton and Co" as a definition.
 
 Move the domain after the upgrade is live and stable, as a separate change. Then, if a problem occurs, you know which change caused it. The move takes about 1 hour of work. Search results can take some weeks to change to the new domain.
 
