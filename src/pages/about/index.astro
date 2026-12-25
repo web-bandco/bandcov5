@@ -85,12 +85,12 @@ const siteFacts = [
 
 const faqs = [
   {
-    question: 'Who runs Brighton and Co?',
+    question: 'Who runs B&Co?',
     answer: 'Just me, Harry B. I design, build and run the whole site myself, in my free time.',
   },
   {
     question: 'Is B&Co a business?',
-    answer: 'No - Brighton and Co is a personal website and hobby project. Items from SHOP: B&Co are listed and bought through Vinted and eBay, under their own terms.',
+    answer: 'No - B&Co is a personal website and hobby project. Items from SHOP: B&Co are listed and bought through Vinted and eBay, under their own terms.',
   },
   {
     question: 'Are the photos on the site original?',
@@ -105,7 +105,7 @@ const faqs = [
 const aboutSchema: WithContext<AboutPage> = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
-  name: 'About Brighton and Co',
+  name: 'About B&Co',
   url: new URL('/about', siteConfig.url).toString(),
   mainEntity: {
     '@type': 'Person',
@@ -118,7 +118,7 @@ const aboutSchema: WithContext<AboutPage> = {
 
 <PageLayout
   title="About"
-  description="About Brighton and Co - who runs it, the B&Co family, the site itself, and its policies."
+  description="About B&Co - who runs it, the B&Co family, the site itself, and its policies."
 >
   <JsonLd schema={aboutSchema} />
 
@@ -129,12 +129,12 @@ const aboutSchema: WithContext<AboutPage> = {
       <span>About <span class="text-accent">B&Co</span></span>
     </h1>
     <div slot="description">
-      <p class="font-semibold text-foreground">Hello there! I'm Harry, the creator of Brighton and Co.</p>
-      <p class="mt-2">Who is behind Brighton and Co, the different parts of B&Co, a little about the site itself, and the policies that cover it.</p>
+      <p class="font-semibold text-foreground">Hello there! I'm Harry, the creator of B&Co (formerly Brighton and Co).</p>
+      <p class="mt-2">Who is behind B&Co, its different parts, a little about the site itself, and the policies that cover it.</p>
     </div>
   </Hero>
 
-  <Section tone="secondary" title="The B&Co Family" lead="Brighton and Co is more than just this website." class="border-y border-border">
+  <Section tone="secondary" title="The B&Co Family" lead="B&Co is more than just this website." class="border-y border-border">
     <div class="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
       {brands.map((brand) => (
         <a
@@ -160,7 +160,7 @@ const aboutSchema: WithContext<AboutPage> = {
       <div class="flex flex-col gap-8">
         <div>
           <h2 class="font-display text-4xl leading-[1.05] tracking-tight text-balance text-foreground">Meet the Cats</h2>
-          <p class="mt-4 text-lg text-foreground-secondary">The real bosses behind Brighton and Co.</p>
+          <p class="mt-4 text-lg text-foreground-secondary">The real bosses behind B&Co.</p>
         </div>
         <PhotoCarousel label="Meet the Cats" photos={catPhotos} sizes={carouselSizes} />
       </div>
@@ -177,7 +177,7 @@ const aboutSchema: WithContext<AboutPage> = {
   <Section tone="secondary" title="About the Site" lead="What you are looking at right now, and the answers to some common questions." class="border-y border-border">
     <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
       <div class="rounded-3xl border border-border bg-background p-8 shadow-sm lg:col-span-5">
-        <h3 class="mb-4 text-2xl font-bold tracking-tight text-foreground">Brighton and Co Version 6</h3>
+        <h3 class="mb-4 text-2xl font-bold tracking-tight text-foreground">B&Co Version 6</h3>
         <p class="mb-6 text-sm leading-relaxed text-foreground-muted md:text-base">
           B&Co is my personal website and hobby project. I add new features and content, as well as maintain the site in my spare time. Version 6 is a complete rebuild from the foundations of Version 5, improving speed, reliability and accessibility.
         </p>
@@ -198,7 +198,7 @@ const aboutSchema: WithContext<AboutPage> = {
     </div>
   </Section>
 
-  <Section id="policies" title="Policy Hub" lead="The terms and policies that cover your use of Brighton and Co.">
+  <Section id="policies" title="Policy Hub" lead="The terms and policies that cover your use of B&Co.">
     <div class="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
       {policies.map((policy) => <PolicyCard policy={policy} class="bg-card" />)}
     </div>
