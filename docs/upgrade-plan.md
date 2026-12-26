@@ -590,7 +590,7 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 ## Move from brightonandco.co.uk to bandco.uk
 
 **Decisions (Harry, 5 December 2026):** Go live with the upgrade on 6 December 2026 first. The next project is the rebrand from "Brighton and Co" to "B&Co" together with this domain move, so that visitors see the new name and address at the same time, Google gets 1 change of address and the policies get 1 new version.
-- The About page says "formerly Brighton and Co". Other text, including the policies and the 6 blog posts, says "B&Co".
+- All text, including the policies and the 6 blog posts, says "B&Co". Only Terms clause 1.2 gives the old name (Harry, 26 December 2026: the About page does not say "formerly Brighton and Co").
 - The blog post URLs (`/blog/brighton-and-co-v5...`) stay the same. Only their text changes.
 - `bandco.uk` is already in Harry's Cloudflare account.
 - Each policy (Terms, Privacy, AI) gets a new version and `updated` date in `src/config/policies.config.ts`.
