@@ -61,8 +61,8 @@ const siteConfig: SiteConfig = {
   // Your site's identity. Used in page titles, metadata, structured data,
   // the web manifest and share images.
   name: 'B&Co',
-  description: 'Brighton and Co - the personal website of Harry Brighton',
-  url: SITE_URL || 'https://brightonandco.co.uk',
+  description: 'B&Co - the personal website of Harry Brighton',
+  url: SITE_URL || 'https://bandco.uk',
   author: 'Harry B',
   email: 'contact@web.bandco.uk',
   // Optional business details, used in structured data and the GoogleMap component:
@@ -94,7 +94,7 @@ const siteConfig: SiteConfig = {
   // Replace the SVG files there with your own.
   branding: {
     logo: {
-      alt: 'Brighton and Co',
+      alt: 'B&Co',
     },
     favicon: {
       svg: '/favicon.svg',

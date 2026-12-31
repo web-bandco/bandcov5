@@ -49,7 +49,7 @@ const searchPages = new Set(
 );
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://brightonandco.co.uk',
+  site: process.env.SITE_URL || 'https://bandco.uk',
 
   // Locales come from src/i18n/locales.mjs (one list for routing, UI and sitemap).
   // The default locale has no URL prefix; others live under /<locale>/.

@@ -150,8 +150,8 @@
 - [x] All 29 pages compared with the live site (desktop light, phone dark). The text is the same, apart from the version number. Visible change: the breadcrumb arrows are smaller, so long breadcrumbs use fewer lines on a phone.
 - [x] Theme switch (Harry, 25 December 2026): the whole page cross-fades as one picture, as on version 5 (0.3 s). Script in `SiteHeader.astro`, CSS in `brand.css`. The Velocity toggle still changes and stores the theme. With reduced motion, the theme changes immediately.
 - [x] "Browse the Shop" button in `SiteCta.astro` (Harry, 25 December 2026): teal at rest, the shop gradient on hover, press and keyboard focus (`.shop-cta` in `brand.css`; white text 4.62:1). Tests for both: `tests/e2e/theme.spec.ts` (97 E2E tests in total).
-- [ ] Preview checked on PC and phone
-- [ ] Pull request merged, live site checked
+- [x] Preview: theme switch and shop button checked (Harry, 25 December 2026)
+- [x] Pull request #7 merged, live site checked (25 December 2026: 29 pages load, 404 and old redirects work, theme and button tests pass, no Google request before a choice, hCaptcha loads when a visitor starts to use the contact form). hCaptcha does not work on preview addresses.
   - `npm audit`: 6 findings (2 high), all from `svgo` in Astro. No fix without forced major versions. Astro uses `svgo` only for the optional SVG optimiser, which this site does not use. Left as it is. Check again when Astro updates `svgo`.
   - `astro preview` now runs in the background. Stop it with `npx astro preview stop`, or the next test can use the old server.
   - `eslint .` fails if the packages in `bandco-shop/node_modules` are old. Run `npm ci` in `bandco-shop/` after a pull that changes its lockfile.
@@ -590,7 +590,7 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 ## Move from brightonandco.co.uk to bandco.uk
 
 **Decisions (Harry, 5 December 2026):** Go live with the upgrade on 6 December 2026 first. The next project is the rebrand from "Brighton and Co" to "B&Co" together with this domain move, so that visitors see the new name and address at the same time, Google gets 1 change of address and the policies get 1 new version.
-- The About page says "formerly Brighton and Co". Other text, including the policies and the 6 blog posts, says "B&Co".
+- All text, including the policies and the 6 blog posts, says "B&Co". Only Terms clause 1.2 gives the old name (Harry, 26 December 2026: the About page does not say "formerly Brighton and Co").
 - The blog post URLs (`/blog/brighton-and-co-v5...`) stay the same. Only their text changes.
 - `bandco.uk` is already in Harry's Cloudflare account.
 - Each policy (Terms, Privacy, AI) gets a new version and `updated` date in `src/config/policies.config.ts`.
@@ -598,6 +598,9 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 - Rename the GitHub repo from `bandcov5` to `bandcov6` in this project (Harry, 6 December 2026). Do not split the new site into a new repo. After the rename, check the build connection in Workers & Pages > bandcov5 > Settings > Build, and reconnect it if necessary. Update `CLAUDE.md`, the README and the `package.json` name. Keep the Worker name `bandcov5` (a new name makes a new Worker). Before you rename the local folder, copy the Claude Code project memory to the new path.
 - After the go-live merge, tag the release `v6.0.0` on `master`.
 - Order (Harry, 25 December 2026): first 6.0.1 goes live. Then the name change starts on its own branch as 6.1.0, and goes live together with the domain move. Terms clause 1.2 keeps "Brighton and Co" as a definition.
+- [x] Name changed on branch `rebrand/bandco` (25 December 2026, version 6.1.0). Terms 1.2.0, Privacy 1.3.0, AI 1.1.0.
+- [x] Policy dates set to 31 December 2026. Address changed to `bandco.uk` in `astro.config.mjs`, `site.config.ts`, Terms clause 1.3 and the README. No `SITE_URL` build variable is necessary.
+- [ ] Cloudflare order: (1) merge and build; (2) turn off the `bandco.uk` redirect and connect `bandco.uk` to the Worker; (3) redirect `www.bandco.uk` to `bandco.uk`; (4) then redirect the old address, `www`, `new` and `web` to `bandco.uk`. Do not do (4) before (2), or visitors go round in a loop. Keep all mail records on both domains.
 
 Move the domain after the upgrade is live and stable, as a separate change. Then, if a problem occurs, you know which change caused it. The move takes about 1 hour of work. Search results can take some weeks to change to the new domain.
 

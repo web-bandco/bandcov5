@@ -1,10 +1,10 @@
-# bandcov5 (Brighton and Co, version 5)
+# bandcov5 (B&Co, version 6)
 
 Personal website of Harry B. Astro site built on the Velocity starter, deployed as a static site to Cloudflare Workers.
 
 ## Current work
 
-Version 6 is live (6 December 2026, Velocity 2.8.0). The site is now moving to Velocity 2.12.1 and Astro 7.5.3 on branch `upgrade/velocity-2.12` (Phase 5d in the plan).
+Version 6.0.1 is live (25 December 2026, Velocity 2.12.1, Astro 7.5.3). The name change from "Brighton and Co" to "B&Co" (6.1.0) is on branch `rebrand/bandco`. It goes live together with the move to `bandco.uk` (see "Move from brightonandco.co.uk to bandco.uk" in the plan).
 Read `docs/upgrade-plan.md` before any work. It holds the decisions, the facts, the progress checklist and the full guide.
 
 ## Rules
