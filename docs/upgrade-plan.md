@@ -599,7 +599,8 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 - After the go-live merge, tag the release `v6.0.0` on `master`.
 - Order (Harry, 25 December 2026): first 6.0.1 goes live. Then the name change starts on its own branch as 6.1.0, and goes live together with the domain move. Terms clause 1.2 keeps "Brighton and Co" as a definition.
 - [x] Name changed on branch `rebrand/bandco` (25 December 2026, version 6.1.0). Terms 1.2.0, Privacy 1.3.0, AI 1.1.0.
-- [ ] On go-live day: set `updated` for the 3 policies in `src/config/policies.config.ts`, and change `brightonandco.co.uk` in the site (`site.config.ts`, Terms clause 1.3, README).
+- [x] Policy dates set to 31 December 2026. Address changed to `bandco.uk` in `astro.config.mjs`, `site.config.ts`, Terms clause 1.3 and the README. No `SITE_URL` build variable is necessary.
+- [ ] Cloudflare order: (1) merge and build; (2) turn off the `bandco.uk` redirect and connect `bandco.uk` to the Worker; (3) redirect `www.bandco.uk` to `bandco.uk`; (4) then redirect the old address, `www`, `new` and `web` to `bandco.uk`. Do not do (4) before (2), or visitors go round in a loop. Keep all mail records on both domains.
 
 Move the domain after the upgrade is live and stable, as a separate change. Then, if a problem occurs, you know which change caused it. The move takes about 1 hour of work. Search results can take some weeks to change to the new domain.
 

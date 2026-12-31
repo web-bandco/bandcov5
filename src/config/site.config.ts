@@ -62,7 +62,7 @@ const siteConfig: SiteConfig = {
   // the web manifest and share images.
   name: 'B&Co',
   description: 'B&Co - the personal website of Harry Brighton',
-  url: SITE_URL || 'https://brightonandco.co.uk',
+  url: SITE_URL || 'https://bandco.uk',
   author: 'Harry B',
   email: 'contact@web.bandco.uk',
   // Optional business details, used in structured data and the GoogleMap component:

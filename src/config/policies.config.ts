@@ -30,7 +30,7 @@ export const policies: Policy[] = [
     description: 'The rules for using the B&Co site and its content.',
     version: '1.2.0',
     published: '2026-06-20',
-    updated: '2026-10-17',
+    updated: '2026-12-31',
   },
   {
     id: 'privacy',
@@ -40,7 +40,7 @@ export const policies: Policy[] = [
     description: 'What information is collected when you visit, why, and your rights over it.',
     version: '1.3.0',
     published: '2026-10-17',
-    updated: '2026-12-06',
+    updated: '2026-12-31',
     draft: false,
   },
   {
@@ -51,7 +51,7 @@ export const policies: Policy[] = [
     description: 'How AI is (and is not) used on this site, and the rules for AI use of its content.',
     version: '1.1.0',
     published: '2026-10-17',
-    updated: '2026-10-17',
+    updated: '2026-12-31',
     draft: false,
   },
 ];

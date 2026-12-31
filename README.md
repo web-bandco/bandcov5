@@ -30,10 +30,10 @@ B&Co is the personal website of Harry B, to showcase personal interests, hobbies
 
 ### Contact
 
-To contact B&Co, fill out the form [here](https://brightonandco.co.uk/contact)
+To contact B&Co, fill out the form [here](https://bandco.uk/contact)
 
 #### Terms and Conditions
-For full terms and conditions for the B&Co site, please see [here](https://brightonandco.co.uk/about/terms)
+For full terms and conditions for the B&Co site, please see [here](https://bandco.uk/about/terms)
 
 #### Licence
 
@@ -42,9 +42,9 @@ MIT — see [LICENCE](LICENSE) for details.
 ---
 **Links**: [GitHub](https://github.com/web-bandco) | [Astro](https://docs.astro.build) | [Tailwind v4](https://tailwindcss.com/docs)
 
-**B&Co Version 6, by [Harry B](https://brightonandco.co.uk)**
+**B&Co Version 6, by [Harry B](https://bandco.uk)**
 
 ---
 <p align="left">
-  <a href="https://brightonandco.co.uk"><img src="src/assets/branding/logo-full.svg" alt="B&Co" width="200" /></a>
+  <a href="https://bandco.uk"><img src="src/assets/branding/logo-full.svg" alt="B&Co" width="200" /></a>
 </p>
