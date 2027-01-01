@@ -29,7 +29,7 @@
 | Pages | Keep all current pages and URLs. |
 | Shop | Keep Sanity. `bandco-shop/` (Sanity Studio) stays in the repository, unchanged. |
 | Package manager | npm only. Harry uses Windows (main) and a Mac. |
-| Domain | Live: `brightonandco.co.uk`. A move to `bandco.uk` comes later, as a separate change after the upgrade. |
+| Domain | Live: `bandco.uk` (1 January 2027). `brightonandco.co.uk` redirects to it. Keep the old domain and its redirect permanently. |
 | Writing style | Harry wants replies in ASD-STE100 (Simplified Technical English). |
 | Logos | Vector SVG logos for B&Co, SHOP, GAME and MUSIC (Harry, 1 December 2026). The "B" is traced from the .pdn files. Circle gradients come from the .pdn files. The SHOP, GAME and MUSIC full logos have no prefix and one version for light and dark (3:1 or better on both). |
 
@@ -600,7 +600,10 @@ The hook URL works as a password. Do not put it in Git or in a chat.
 - Order (Harry, 25 December 2026): first 6.0.1 goes live. Then the name change starts on its own branch as 6.1.0, and goes live together with the domain move. Terms clause 1.2 keeps "Brighton and Co" as a definition.
 - [x] Name changed on branch `rebrand/bandco` (25 December 2026, version 6.1.0). Terms 1.2.0, Privacy 1.3.0, AI 1.1.0.
 - [x] Policy dates set to 31 December 2026. Address changed to `bandco.uk` in `astro.config.mjs`, `site.config.ts`, Terms clause 1.3 and the README. No `SITE_URL` build variable is necessary.
-- [ ] Cloudflare order: (1) merge and build; (2) turn off the `bandco.uk` redirect and connect `bandco.uk` to the Worker; (3) redirect `www.bandco.uk` to `bandco.uk`; (4) then redirect the old address, `www`, `new` and `web` to `bandco.uk`. Do not do (4) before (2), or visitors go round in a loop. Keep all mail records on both domains.
+- [x] Domain moved (version 6.1.0, pull request #8, merged 31 December 2026; Cloudflare changed 1 January 2027). `bandco.uk` is a custom domain of the Worker. Redirect Rules: `www.bandco.uk` goes to `bandco.uk`; `brightonandco.co.uk`, `www`, `new` and `web` go to the same page on `bandco.uk` (301). The rule "bandco.uk to brightonandco.co.uk" is off. Never turn it on again, or visitors go round in a loop. The old domain is still connected to the Worker, which keeps its DNS records for the redirect. No mail record changed.
+- [x] Tested: 29 pages on `bandco.uk`, 29 old addresses, all subdomains, 404, certificate, theme and button tests, hCaptcha, no Google request before a choice.
+- [ ] Harry: Google Search Console (add `bandco.uk`, change of address, sitemap), Google Analytics stream address, Linktree and social profiles, 1 test message from `https://bandco.uk/contact`
+- [ ] Later: rename the GitHub repo to `bandcov6`
 
 Move the domain after the upgrade is live and stable, as a separate change. Then, if a problem occurs, you know which change caused it. The move takes about 1 hour of work. Search results can take some weeks to change to the new domain.
 
