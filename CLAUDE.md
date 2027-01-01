@@ -4,7 +4,7 @@ Personal website of Harry B. Astro site built on the Velocity starter, deployed 
 
 ## Current work
 
-Version 6.0.1 is live (25 December 2026, Velocity 2.12.1, Astro 7.5.3). The name change from "Brighton and Co" to "B&Co" (6.1.0) is on branch `rebrand/bandco`. It goes live together with the move to `bandco.uk` (see "Move from brightonandco.co.uk to bandco.uk" in the plan).
+Version 6.1.0 is live at `https://bandco.uk` (1 January 2027, Velocity 2.12.1, Astro 7.5.3). `brightonandco.co.uk` redirects to it. Open steps are in the section "Move from brightonandco.co.uk to bandco.uk" in the plan.
 Read `docs/upgrade-plan.md` before any work. It holds the decisions, the facts, the progress checklist and the full guide.
 
 ## Rules
