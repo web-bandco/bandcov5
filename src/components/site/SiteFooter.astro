@@ -89,7 +89,7 @@ const link = 'text-sm text-foreground-muted transition-colors hover:text-foregro
           <p>
             Version: <span class="inline-block whitespace-nowrap rounded-md border border-border bg-background px-1.5 py-0.5 font-mono">{version}</span>
           </p>
-          <p>&copy; {new Date().getFullYear()} <span class="whitespace-nowrap">B&Co.</span></p>
+          <p>&copy; <span data-year>{new Date().getFullYear()}</span> <span class="whitespace-nowrap">B&Co.</span></p>
           <p>All rights reserved.</p>
         </div>
       </div>
@@ -109,6 +109,11 @@ const link = 'text-sm text-foreground-muted transition-colors hover:text-foregro
 </Footer>
 
 <script>
+  // The page is built once, so its year can be old after New Year. Show the current one
+  // (never an earlier one, if the visitor's clock is wrong).
+  const year = document.querySelector('[data-year]');
+  if (year) year.textContent = String(Math.max(Number(year.textContent), new Date().getFullYear()));
+
   // Every Cookie Preferences button (footer, policy pages) opens the consent settings.
   document.addEventListener('click', (event) => {
     if ((event.target as Element).closest?.('[data-cookie-settings]')) {
